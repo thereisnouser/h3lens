@@ -55,3 +55,7 @@ Two user-provided Ascension saves and after screenshot. The same candidate block
 ## Experiment 06 — Small map (2026-12-31)
 
 User supplied two Small (36 × 36) scenario saves and after screenshot. Raw DEFLATE reaches EOF, inner signature/version match earlier samples, ISIZE matches decoded lengths 314362 and 315081; standard CRC mismatch persists. A localized cluster at offsets 305014–305954 has exactly 62 changes, all 0 to 1 on even addresses, with spatial row stride 72. Candidate block [304904, 307496) is 2592 bytes; Red bit counts 97 and 159. The resulting row-major silhouette agrees qualitatively with the UI minimap. Nearby shifted origins also fit; exact start and structural locator are not established. Second byte unchanged, with 63 ones in the candidate block. This supports size-dependent two-byte tile records across M and S, not a universal locator or verified visibility export. Next: verify block boundaries structurally, investigate checksum contract, and validate exact tile registration. No raw saves or screenshots committed.
+
+## Experiment 07 — locator and CRC research
+
+All eight samples support a width byte at offset 90, unique marker `01 BF 0C 40`, candidate start marker + 12, size 2 * width², and common eight-byte following signature. Corrected Blue candidate origin by two bytes. Four CRC32 hypotheses rejected, including every nonempty decoded prefix. Exact UI registration, checksum semantics and generalization remain open. See docs/SAVE_FORMAT.md. Production implementation remains pending.
