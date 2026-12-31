@@ -68,3 +68,7 @@ For each field: format/version, relative or absolute offset, length/type, interp
 - Establish negative controls with unrelated hidden-state changes; check no change in filtered export.
 
 No raw save files, hidden-state dumps, credentials, or game assets in committed docs or fixtures. Unsupported formats should be rejected.
+
+## Experiment 03 — second movement (2026-12-31)
+
+User confirmed map size M (72 × 72). Third save has the same inner signature and version bytes; raw DEFLATE reaches EOF, trailer ISIZE matches 442764 bytes, CRC mismatch persists. Within the previously hypothesized block [423495, 433863), the second movement changes 51 bytes, all 0 to 1, all on the same record parity as experiment 02. Across the three saves, 107 distinct bytes change monotonically. This supports the exploration hypothesis but does not establish origin, layer or player semantics. Screenshots and a no-action control remain pending; no visibility export is authorized by these findings.
