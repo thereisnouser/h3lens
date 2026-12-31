@@ -103,3 +103,7 @@ PR #6 merged via 9165a48b70d4cbd120011738ba18485cc9c28d6a. Final head 2a061af499
 ## M2.25 hero research audit
 
 Reused four existing movement/control saves. Candidate name-relative movement field -134 (u32 LE) agrees with reference first pair and remains stable in control. See SAVE_FORMAT.md. Next: UI-labelled own hero detail screenshot and corresponding save, preferably before/after movement with numeric movement points if available. Record boundaries, ownership and coordinates unresolved.
+
+## M2.26 UI-labelled hero pair
+
+Isra before/after movement screenshots and saves establish candidate relative offsets for movement, experience, level, mana, primary stats and army counts. See SAVE_FORMAT.md. Next: independent hero record locator and field generalization; no export until ownership and integrity gates satisfied.
