@@ -203,3 +203,7 @@ Executed local Python on all 25 GM1/GM2 files. Restored five hero modules; git h
 ## M2.62 exact decoder integration
 
 Executed in local container: compared git hash-object for all 13 parser modules against GitHub main blob SHAs. Replaced the three mismatched temporary equivalents (active_player, player_array, binary) with exact source; all 13 now match. Ran research reader, player state and hero state on 25 GM1/GM2 files: 25 successes, 27 hero records, 14 distinct names, all player indices agree, 25 unchanged SHA-256, zero matching CRC, 25 strict IntegrityError rejections. This validates the current decoder chain on the available corpus, not general ownership, visibility or integrity. No production changes. Next design minimal internal candidate composition and explicit verification boundary; public export remains blocked pending integrity and ownership gates.
+
+## M2.63–65 candidate snapshot
+
+PR #15 merged via c711642db529d7ba1ef2956ad19e342171e14957. Initial CI failed Ruff formatting only; corrected signature formatting. Final runs 53038729807 and 53038724219 successful. Review: internal immutable composition, rejects mismatched player indices, propagates decoder errors. Duplicate player lookup is accepted for now. Mocked composition tests do not establish ownership or visibility. No public export. Next design verification boundary; CRC and ownership remain unresolved. No local integration execution in M2.65.
