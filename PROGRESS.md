@@ -179,3 +179,7 @@ Actual local container audit reproduced 25/25 EOF, ISIZE and scenario headers, 0
 ## M2.52–54 internal research container
 
 PR #14 merged via 8c9e5b2c131f62ab7fb771532c8aa0a92b1ea7a6; final CI runs 53028026749 and 53028021108 successful. Reviewed implementation and 11 synthetic cases. Actual local container execution in M2.54 independently checked 25 files: 25 DEFLATE EOF with matching ISIZE, 25 matching observed outer and inner headers, zero matching CRC32, 25 unchanged SHA-256. This was an independent Python check, not execution of repository modules. Strict reader unchanged; no CLI/export path. repr=False is not a security boundary. Next: execute actual repository modules on authorized samples and compare with UI evidence. Earlier detailed empirical claims remain unverified until reproduced.
+
+## M2.55 actual container module regression
+
+Fetched current main source via GitHub connector. Git clone failed in local runtime (DNS). Manually restored research_container.py, container.py and errors.py from fetched source into temporary local package and invoked both reader functions under Python 3.13.5 on 25 actual GM1/GM2 files. Observed: research accepted 25, CRC matches 0, strict rejected 25 (Invalid gzip member), SHA-256 unchanged 25. No raw output or saves committed. Full checkout and byte-for-byte source verification not performed; resource/hero modules and UI comparison not executed yet. Next restore remaining modules and run candidate integration. Earlier local claims not independently validated by this container-only test.
