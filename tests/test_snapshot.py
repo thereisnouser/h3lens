@@ -8,9 +8,7 @@ from h3lens.parser.resources import Resources
 
 
 @pytest.mark.parametrize("hero_index", [0, 1])
-def test_candidate_snapshot(
-    monkeypatch: pytest.MonkeyPatch, hero_index: int
-) -> None:
+def test_candidate_snapshot(monkeypatch: pytest.MonkeyPatch, hero_index: int) -> None:
     player = CandidatePlayerState(0, Resources(1, 2, 3, 4, 5, 6, 7))
     heroes = CandidatePlayerHeroes(hero_index, None, ())
     monkeypatch.setattr(snapshot, "decode_candidate_player_state", lambda data: player)
