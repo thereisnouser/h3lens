@@ -14,10 +14,10 @@ def digest(path: Path) -> bytes:
         return hashlib.file_digest(stream, "sha256").digest()
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not args.directory.is_dir():
         parser.error("Expected a directory")
     paths = sorted(
@@ -28,8 +28,13 @@ def main() -> int:
     if not paths:
         parser.error("No save samples found")
     decoded = crc_matches = snapshots = unchanged = 0
+    io_errors = 0
     for path in paths:
-        before = digest(path)
+        try:
+            before = digest(path)
+        except OSError:
+            io_errors += 1
+            continue
         try:
             container = read_research_container(path)
             decoded += 1
@@ -38,14 +43,20 @@ def main() -> int:
             snapshots += 1
         except SaveError:
             pass
-        unchanged += int(before == digest(path))
+        except OSError:
+            io_errors += 1
+        try:
+            unchanged += int(before == digest(path))
+        except OSError:
+            io_errors += 1
     print(f"Samples: {len(paths)}")
     print(f"Research containers: {decoded}")
     print(f"CRC matches: {crc_matches}")
     print(f"Candidate snapshots: {snapshots}")
     print(f"Unchanged inputs: {unchanged}")
+    print(f"I/O errors: {io_errors}")
     print("Research diagnostics only; export is not authorized.")
-    return int(snapshots != len(paths) or unchanged != len(paths))
+    return int(io_errors > 0 or snapshots != len(paths) or unchanged != len(paths))
 
 
 if __name__ == "__main__":
