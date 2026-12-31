@@ -17,7 +17,9 @@ def test_valid_header(tmp_path: Path) -> None:
     assert path.read_bytes() == original
 
 
-@pytest.mark.parametrize("payload", [b"", b"unknown", HEADER[:12], HEADER[:-1] + b"\x00"])
+@pytest.mark.parametrize(
+    "payload", [b"", b"unknown", HEADER[:12], HEADER[:-1] + b"\x00"]
+)
 def test_unknown_header(tmp_path: Path, payload: bytes) -> None:
     path = tmp_path / "synthetic"
     path.write_bytes(gzip.compress(payload))
