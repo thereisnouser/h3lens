@@ -59,3 +59,7 @@ User supplied two Small (36 × 36) scenario saves and after screenshot. Raw DEFL
 ## Experiment 07 — locator and CRC research
 
 All eight samples support a width byte at offset 90, unique marker `01 BF 0C 40`, candidate start marker + 12, size 2 * width², and common eight-byte following signature. Corrected Blue candidate origin by two bytes. Four CRC32 hypotheses rejected, including every nonempty decoded prefix. Exact UI registration, checksum semantics and generalization remain open. See docs/SAVE_FORMAT.md. Production implementation remains pending.
+
+## Experiment 08 — Large map (2026-12-31)
+
+Direct Python read of user-provided Large save: gzip header, inner H3SVG and version bytes 44/11; decoded size 694727 equals trailer ISIZE. Stored CRC32 decimal 3476549569 differs from calculated 0x71ba3cac. Width byte at 90 is 108; marker `01 BF 0C 40` occurs once; candidate start 653914, exclusive end 677242, length 23328, following signature `19 00 00 00 0C 00 00 00`. Red bit count 97, compact 11×11 silhouette consistent with lower-left UI minimap. This validates the locator hypothesis on a third size, not exact registration or arbitrary maps. Second-byte semantics and checksum remain unresolved. No production export yet. Next: isolate own-state parser work from visibility research; retain strict integrity gate until justified.
