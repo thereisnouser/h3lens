@@ -75,3 +75,7 @@ PR #1 squash merged as 2cfb63d07d0656f193f4c25a8bd87985854baf36. Locked CI push 
 ## M2.3 binary reader
 
 PR #2 merged after successful locked CI runs 52988806934 and 52988797598 on Python 3.12/3.13. Seven synthetic cases added (19 total). Review: bounded reads, atomic failure, typed errors, little-endian decoding; no real-save integration. Next: isolated resource record decoder, without assuming ownership or record discovery. CRC blocker remains.
+
+## M2.4 isolated resource decoder
+
+PR #3 merged as c8874bdecb812a6aed500c0fc43606051e5725b0. Locked CI runs 52989511436 and 52989501483 succeeded on Python 3.12/3.13; 26 synthetic cases total. Review accepted exact 28-byte decoding and immutable resource model. Candidate unsigned field semantics, record discovery, ownership and real-save integrity remain unverified for production. Next: controlled in-game resource change and ownership evidence before wiring into export.
