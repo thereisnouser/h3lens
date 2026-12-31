@@ -95,3 +95,7 @@ Unique empirical signature and expected color match in 20/20 local samples, incl
 ## M2.19–20 active player candidate decoder
 
 PR #5 merged via 3a4b6bf98804fe3a76b5b15f47d64fd9bd189b26. Implementation fee8c0634b26c45e858068abc96713f5302880e4, 16 synthetic cases. CI runs 52998243195 and 52998233470 passed locked sync, lint, format and pytest on Python 3.12 and 3.13. Review accepts candidate-only helper: missing, ambiguous and invalid matches rejected, no ownership inference. Empirical signature and integrity remain unresolved for production. Next: internal consistency checks between candidate turn index, player array and human slot; no export until gates are satisfied.
+
+## M2.21–24 candidate player state composition
+
+PR #6 merged via 9165a48b70d4cbd120011738ba18485cc9c28d6a. Final head 2a061af4994a7ad0693f36000943195dd4443a45. CI runs 52998756500 and 52998750816 passed on Python 3.12/3.13. 21 synthetic cases including eight resource-isolation cases. Review accepts internal research-only composition, not authorization. Human flag and inactive sentinel remain empirical; selected resource mutations do not establish general hidden-state noninterference. Strict integrity and public export gates unchanged. Next: audit existing hero research and establish independently UI-validated own-hero record fields before implementing candidate decoder.
