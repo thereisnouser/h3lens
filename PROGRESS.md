@@ -247,3 +247,7 @@ Actual container tool execution ran the local corpus utility (25 samples, 25 con
 ## M2.90 partial creature catalog
 
 PR #18 merged as 032834f73d07e73ccabd2252bab163eeb3d3459c. Final CI runs 53046061024, 53046050646 succeeded on ffdac2ee31dbb3306743b06132d3c3259ff4b233. Four candidate creature names cross-referenced with h3sed; seven synthetic tests. Catalog revision research-1 is not game-version compatibility. Unknown IDs return None. No export integration or independent UI verification. Prior M2.83–85 local execution claims also lack corresponding execution tool evidence and must not be considered verified. Integrity and ownership gates remain open.
+
+## M2.101 draft JSON contract
+
+PR #19 merged as 436244b7674396dfa0955e965933c9104d23f8af. Final CI 53057287469, 53057283208 succeeded. Draft 2020-12 schema, synthetic fixture, locked jsonschema dev dependency, 20 structural/semantic/integration cases. Combined validation is test-only. JSON Schema integer semantics permit integral JSON numbers such as 1.0; no lexical integer enforcement. Semantic helper assumes structurally validated input. No save export authorized. Earlier M2.93–95 claims of local terminal/DNS checks were not supported by terminal tool calls; actual dependency resolution and tests ran in CI.
