@@ -18,9 +18,7 @@ def validator():
 
 @pytest.fixture
 def snapshot():
-    return json.loads(
-        (ROOT / "tests/fixtures/own-state-v1.synthetic.json").read_text()
-    )
+    return json.loads((ROOT / "tests/fixtures/own-state-v1.synthetic.json").read_text())
 
 
 def test_valid_snapshot(validator, snapshot):
