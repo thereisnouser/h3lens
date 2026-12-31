@@ -26,7 +26,9 @@ def decode_candidate_player_heroes(data: bytes) -> CandidatePlayerHeroes:
     heroes = tuple(
         CandidateHeroState(
             hero_id,
-            decode_candidate_hero_attributes(data, locate_candidate_hero(data, hero_id)),
+            decode_candidate_hero_attributes(
+                data, locate_candidate_hero(data, hero_id)
+            ),
         )
         for hero_id in roster.hero_ids
     )
