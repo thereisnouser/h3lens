@@ -87,3 +87,7 @@ PR #4, implementation 6b6fb9ab0ebcb46f746ca2a5edb10234183ffcc2: structural prefi
 ## M2.17 Hot Seat control
 
 Confirmed offset 12 cannot identify current turn in multiplayer. Candidate current-color index at decoded offset 1232 requires independent validation and structural anchoring. No production changes. Next: validate candidate across existing samples and additional turn transitions if needed.
+
+## M2.18 current-turn candidate
+
+Unique empirical signature and expected color match in 20/20 local samples, including Hot Seat pair. Absolute offset rejected. See SAVE_FORMAT.md. Next: candidate-only decoder with synthetic missing/ambiguous/invalid tests, then review; production export remains gated by integrity and perspective validation.
