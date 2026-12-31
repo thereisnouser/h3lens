@@ -79,3 +79,7 @@ PR #2 merged after successful locked CI runs 52988806934 and 52988797598 on Pyth
 ## M2.4 isolated resource decoder
 
 PR #3 merged as c8874bdecb812a6aed500c0fc43606051e5725b0. Locked CI runs 52989511436 and 52989501483 succeeded on Python 3.12/3.13; 26 synthetic cases total. Review accepted exact 28-byte decoding and immutable resource model. Candidate unsigned field semantics, record discovery, ownership and real-save integrity remain unverified for production. Next: controlled in-game resource change and ownership evidence before wiring into export.
+
+## M2.14–15 candidate player array locator
+
+PR #4, implementation 6b6fb9ab0ebcb46f746ca2a5edb10234183ffcc2: structural prefix, eight 149-byte slots, bounds and marker checks, reject missing or ambiguous candidates. Seven synthetic cases. GitHub Actions runs 52995187148 and 52995177313 passed locked sync, lint, format and pytest on Python 3.12 and 3.13. Review: acceptable as candidate-only internal helper; signature generality and false positives remain unproven. No ownership inference, export integration or integrity relaxation. Merge pending draft status. Next: establish active perspective independently.
