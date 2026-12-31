@@ -3,7 +3,7 @@
 Updated: 2026-12-31
 
 ## Current phase
-M1 — format research. Repository organization is complete; the first reference-save experiment is complete. No production implementation yet.
+M1 — format research. Repository organization is complete; the reference-save and controlled movement experiments are complete. No production implementation yet.
 
 ## Agreed
 - H3Lens is the project name; one public repository, MIT license.
@@ -26,8 +26,13 @@ Recovered two byte-identical prototype scripts, a previously generated snapshot,
 - Compared only the own-player projection against the earlier snapshot: map name, all resources, hero/town names and counts, hero coordinates/primary stats/level/experience/mana/army composition, and town coordinates matched. Input hash unchanged after both read experiments.
 - This demonstrates cross-parser agreement for one reference sample, not full accuracy or all HotA 1.8.1 compatibility. Date/current-player detection, buildings, visibility and complete field validation remain unverified.
 
+## M1 experiment 02 — movement pair
+- Both fresh save files reproduce the CRC mismatch and observed container/version markers. The faction record and resource hypotheses agree with h3sed for both. Input hashes unchanged.
+- One hero moved, movement points decreased, and its candidate faction's resources stayed unchanged. Uncompressed lengths differ, requiring careful section alignment.
+- Candidate exploration data: 56 bytes switch 0→1 in a localized cluster with 144-byte row stride, consistent with 72 cells × 2 bytes. A hypothesized block and origin map the changes near the moved hero. Exact boundaries, bit and layer semantics, and UI visibility remain unverified.
+
 ## Next step
-Collect fresh unprotected saves with known in-game state and a controlled before/after change. Verify gzip integrity across samples and whether the observed version/record hypotheses generalize. Compare own-player fields with UI ground truth. Keep all saves and screenshots local/authorized; publish only format findings and synthetic fixtures.
+Obtain the map size/levels, before/after UI evidence, and another movement pair (different direction, same map; no-action control if possible). Confirm block alignment, per-player visibility, and separate persistent exploration from current state. Investigate the CRC contract across fresh saves; do not implement a permissive reader until justified. Keep samples and screenshots local; publish only structural findings.
 
 ## Open questions
 - Exact supported container/version signatures and field layouts.

@@ -9,7 +9,8 @@
 ## M1 — format research and reproducible baseline
 - [x] Recover authorized experimental prototype and reference sample; distinguish original code from third-party code.
 - [x] Review h3sed MIT-licensed parsing techniques and provenance; test its actual reference-save compatibility without using editor operations (cross-parser agreement, not an independent in-game verification).
-- [ ] Determine container integrity semantics across fresh saves; verify version, player perspective, date and own-state fields against controlled game observations.
+- [x] Repeat reference container and candidate faction/resource layout checks on a fresh movement pair; identify candidate exploration block.
+- [ ] Establish container integrity semantics and validate player perspective, date and own-state fields against UI ground truth; test the visibility candidate on another controlled pair.
 - Establish synthetic/minimal test fixtures without shipping game assets or raw saves.
 
 ## M2 — read-only own-state export

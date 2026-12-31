@@ -1,6 +1,6 @@
 # Save format research
 
-Status: M1 experiment 01 complete. Candidate layout observed in one reference save with an invalid gzip CRC; not yet validated against fresh controlled saves or UI ground truth.
+Status: M1 experiments 01–02 complete. Three saves exhibit CRC mismatch; observed container and resource layout repeated in a controlled movement pair. Visibility candidate found but not confirmed by UI ground truth.
 
 Target: unprotected HotA 1.8.1 single-player scenario saves, initially the classic All for One map. Support is not yet demonstrated by H3Lens.
 
@@ -28,11 +28,33 @@ Method: install h3sed 4.3 in an isolated research directory; use Savefile read A
 
 Reference code: h3sed 4.3, `metadata.py` (container, version and regex-based entity discovery), `version/hota.py` (version-specific ranges), `faction/resources.py` (resource decoding). h3sed discovers records with regexes, not a comprehensive structural map parser. No code copied into H3Lens. Its integer model may clamp decoded values; do not adopt editor mutation/normalization semantics without review.
 
+## Experiment 02 — controlled movement pair (2026-12-31)
+
+Inputs: two user-provided scenario saves immediately before/after movement, analyzed locally with h3sed 4.3 and Python. The in-game screenshots were not supplied, so UI ground truth is pending.
+
+### Container and record checks
+
+- Both samples have gzip signature, inner `H3SVG` and observed version bytes 44 at offset 8 and 11 at offset 12. Strict gzip rejected both with CRC mismatch; both trailer ISIZE values agree with the library's decoded lengths. This repeats experiment 01 (three samples), but does not establish why CRC differs or permit accepting arbitrary corruption.
+- Both files parsed with reference library read API and were byte-for-byte unchanged (SHA-256).
+- Exactly one hero coordinate change detected across the pair; movement points decreased and the candidate moving player's resources did not change. Hero record span and faction record span were stable across these samples. Candidate faction record is 149 bytes; seven unsigned little-endian 32-bit values from record-relative offset 96 agreed with h3sed resources in both files.
+- Uncompressed length increased by 630 bytes, so a global equal-offset diff is invalid after any inserted/deleted regions. Compare only aligned sections; do not interpret the entire tail diff as map changes.
+
+### Visibility candidate (not validated)
+
+- A localized candidate change cluster in the shared decompressed region, sample-specific offsets 430213–431651 inclusive, consists of precisely 56 changed bytes. All change from 0 to 1 (XOR 1), on the same address parity.
+- The changes form a contiguous spatially plausible group when interpreted with 2-byte stride and 144-byte row stride (72 cells per row). The 72-cell width is inferred, not confirmed by scenario metadata.
+- Candidate bit-plane extent: a low-value region near this cluster is 10,377 bytes long under a restricted set of observed bit values. Hypothesizing a 72 × 72 × 2-byte block immediately before offset 433863 gives start 423495 (exclusive end 433863; sample-specific offsets). All 56 changes occur in the same byte of the hypothesized two-byte records. Using this hypothesis and row-major order, the changed cells fall within Chebyshev distance 6 of the detected movement destination.
+- Nearby shifted origins also produce plausible results. The true block boundary, ordering, meaning of the second byte, surface/underground representation, and player-bit assignment are not established. Neither a per-tile mask nor persistent exploration vs current visibility is confirmed. Do not implement an export based on this candidate yet.
+
+### Required control
+
+Confirm map dimensions and levels, obtain UI screenshots or equivalent visible-state observations, and repeat with a different movement direction on the same map. A no-action same-state resave is useful as a negative control. Verify that candidate bits change only for genuinely newly explored cells, map origin and orientation match UI, and no hidden object data is exported. Use a different color or additional layer in later tests to establish bit/layer semantics. No sample data, snapshots, or coordinates from the user's actual game were committed.
+
 ## Integrity and visibility gates
 
 - Reject malformed, protected and unknown containers by default; do not infer that a reference CRC mismatch is normal for all HotA saves. Establish cause or a narrowly justified validation contract from fresh samples before supporting any CRC-invalid input. No production bypass implemented.
 - Version bytes are observations, not a sufficient signature for compatibility. Check multiple controlled samples and structural invariants.
-- Do not infer current player from the first faction or a hard-coded color. No date, current-player locator, fog mask, buildings or complete map format has been verified.
+- Do not infer current player from the first faction or a hard-coded color. No date, current-player locator, confirmed fog mask, buildings or complete map format has been verified.
 - Comparing two readers is not ground truth; the next validation uses the game UI and controlled changes. Record only relevant structural findings, never hidden object values.
 
 ## Research record template
