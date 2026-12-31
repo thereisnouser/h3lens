@@ -96,3 +96,11 @@ Direct Python read of user-provided Large save: gzip header, inner H3SVG and ver
 ## M2.2 integrity recheck
 
 Rechecked nine authorized local GM1 samples: raw DEFLATE reached EOF, exactly eight trailer bytes remained, and ISIZE matched decoded length in all nine. Standard decoded CRC32 and Adler-32 matched none. Stored/computed CRC32 (hex): test-before 96c19dee/5ec2469d; test-after 4a3cb32f/06d150bf; test-after-2 45e346df/5964772a; test-control 45e346df/d64da63b; blue-before c9c27a83/9b573aa2; blue-after 15231b10/b79acc1d; small-before 2d309077/b7ff7ba4; small-after 3f58b9da/02030182; large cf37efc1/71ba3cac. Control pair differs only at decoded offsets 814–817 and 819–820, with identical stored CRC. This suggests selective coverage or a retained checksum, not proof of either. Input hashes unchanged during control comparison. No integrity bypass or production change. Next useful evidence: authoritative format documentation or controlled saves varying independent fields; reject unsupported files meanwhile.
+
+## External integrity research
+
+- https://github.com/oysteinmyrmo/homm3tools — README reports CRC errors on HotA 1.6.1 and explicitly states the cause is unknown.
+- https://github.com/cysun/Heroes3Editor — README reports CRC errors across independent gzip libraries; its workaround disables CRC exceptions.
+- https://github.com/suurjaak/h3sed — README describes unofficial empirical format knowledge, not an authoritative integrity specification.
+
+These reports corroborate the existence of the incompatibility, not its cause. No code reused. Strict production validation remains unchanged. Next research target: original engine compression implementation or documented checksum coverage; alternatively continue independent synthetic decoder and visibility work while real-save integration is blocked.
