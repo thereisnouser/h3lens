@@ -135,3 +135,7 @@ Investigated blue-before miss: signature bytes 18..25 vary. Refined requested-ID
 ## M2.35–36 candidate hero signature locator
 
 PR #9 merged via fab8c2ceb24545eb7a2ee26bb38a3bbf380aefc0. CI runs 53025015013 and 53025007007 successful. Reviewed source and 13 synthetic cases. Independent local reproduction using raw DEFLATE and candidate turn/array/roster offsets resolved 27/27 requested IDs across 25 GM1/GM2 files uniquely; input SHA-256 unchanged. Signature bounds only, not full record bounds or ownership proof. Next: candidate hero attribute decoder with explicit bounds and UI-grounded fields; strict integrity and export gates unchanged.
+
+## M2.37 candidate hero attribute verification
+
+Local scan of 25 saves resolved 27 candidate hero references and extracted name samples, movement, XP, mana, primary stats and seven army slots. All input SHA-256 unchanged. Repeated creature IDs in separate slots observed; preserve slots. See SAVE_FORMAT.md for offsets and limits. Next: bounded candidate numeric attribute decoder with synthetic tests; defer name decoding until encoding/width confirmed. No production export.
