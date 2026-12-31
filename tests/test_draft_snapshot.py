@@ -32,12 +32,15 @@ def snapshot() -> GameSnapshot:
         army=(ArmyStackSnapshot(56, 24), None, None, None, None, None, None),
     )
     return GameSnapshot(
-        "1.0", PlayerSnapshot(0, ResourceSnapshot(20, 10, 20, 10, 10, 10, 17500), 69, (hero,))
+        "1.0",
+        PlayerSnapshot(0, ResourceSnapshot(20, 10, 20, 10, 10, 10, 17500), 69, (hero,)),
     )
 
 
 def test_matches_synthetic_contract(snapshot: GameSnapshot) -> None:
-    expected = json.loads((ROOT / "tests/fixtures/own-state-v1.synthetic.json").read_text())
+    expected = json.loads(
+        (ROOT / "tests/fixtures/own-state-v1.synthetic.json").read_text()
+    )
     actual = json.loads(serialize_draft(snapshot))
     assert actual == expected
     schema = json.loads((ROOT / "schemas/own-state-v1.schema.json").read_text())
