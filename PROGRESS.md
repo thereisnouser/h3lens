@@ -255,3 +255,7 @@ PR #19 merged as 436244b7674396dfa0955e965933c9104d23f8af. Final CI 53057287469,
 ## M2.106 draft snapshot model
 
 PR #20 merged as 825426d9730b5fc382844f8008bd8446741b1d79. Final CI 53057780163, 53057775700 succeeded. Six frozen/slotted DTOs and deterministic draft JSON serialization; three synthetic tests, 190 tests passed in preceding CI. Runtime validation and deep immutability for incorrectly typed inputs are not guaranteed. No parser adapter or export authorization. Next: explicit allowlisted projection and negative boundary tests.
+
+## M2.110 explicit draft projection
+
+PR #21 merged as 04f0620868a33d536f4d2e4a73cef4a508c90124. Final CI 53058441728, 53058436843 succeeded. Explicit projection replaces asdict; synthetic regression tests cover extra attributes at all six DTO levels and hero ordering. 192 tests passed in preceding Python 3.13 CI. This is a field-name allowlist, not runtime value validation or ownership/integrity verification. Public save export remains blocked.
