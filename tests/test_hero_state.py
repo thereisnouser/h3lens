@@ -14,6 +14,8 @@ def record(hero_id: int, experience: int = 62) -> bytes:
     data[12:14] = b"\xff\xff"
     pack_into("<III", data, 30, 1500, 1068, experience)
     pack_into("<7I", data, 112, *([0xFFFFFFFF] * 7))
+    name = f"Hero {hero_id}".encode("ascii")
+    data[168:181] = name.ljust(13, b"\x00")
     return bytes(data)
 
 
@@ -40,6 +42,7 @@ def test_composition(index: int) -> None:
     assert state.player_index == index
     assert state.selected_hero == 77
     assert tuple(hero.hero_id for hero in state.heroes) == (69, 77)
+    assert tuple(hero.name for hero in state.heroes) == ("Hero 69", "Hero 77")
     assert tuple(hero.attributes.experience for hero in state.heroes) == (62, 1074)
 
 
@@ -65,3 +68,19 @@ def test_nonhuman_rejected() -> None:
 def test_missing_or_ambiguous_record(records: bytes) -> None:
     with pytest.raises(DecodeError):
         decode_candidate_player_heroes(fixture() + records)
+
+
+def test_unsupported_own_name_rejected() -> None:
+    invalid = bytearray(record(69))
+    invalid[168] = 255
+    with pytest.raises(DecodeError, match="name encoding"):
+        decode_candidate_player_heroes(fixture() + bytes(invalid) + record(77))
+
+
+def test_unsupported_other_name_ignored() -> None:
+    data = fixture() + record(69) + record(77)
+    invalid = bytearray(record(88))
+    invalid[168] = 255
+    assert decode_candidate_player_heroes(data + bytes(invalid)) == (
+        decode_candidate_player_heroes(data)
+    )
