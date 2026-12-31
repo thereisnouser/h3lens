@@ -107,3 +107,7 @@ Reused four existing movement/control saves. Candidate name-relative movement fi
 ## M2.26 UI-labelled hero pair
 
 Isra before/after movement screenshots and saves establish candidate relative offsets for movement, experience, level, mana, primary stats and army counts. See SAVE_FORMAT.md. Next: independent hero record locator and field generalization; no export until ownership and integrity gates satisfied.
+
+## M2.27 hero signature research
+
+30-byte empirical masked signature tested on 22 local saves; known name alignment confirmed in six Isra/Morton samples. 212–215 matches per save, so not a deployed-hero or ownership locator. Next: investigate own roster references and deployed status; no production decoder yet.
