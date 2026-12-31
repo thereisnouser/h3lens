@@ -1,0 +1,28 @@
+# Roadmap
+
+## M0 — project setup
+- [x] Compare upstream candidates and licensing
+- [x] Agree on H3Lens name and independent parser architecture
+- [x] Create private repository
+- [ ] Review initial project documents and confirm next research scope
+
+## M1 — format research and reproducible baseline
+- Recover authorized experimental prototype and reference sample; distinguish original code from third-party code.
+- Review h3sed MIT-licensed parsing techniques and provenance; test its actual HotA 1.8.1 compatibility without using editor operations.
+- Identify container, version, player perspective, date and own-state fields from controlled saves; document findings.
+- Establish synthetic/minimal test fixtures without shipping game assets or raw saves.
+
+## M2 — read-only own-state export
+- Initialize uv project and checks.
+- Implement verified minimal decoder for own heroes, armies, cities and resources.
+- Define JSON schema version, validation and CLI errors.
+- Verify with in-game screenshots and immutable input hashes.
+
+## M3 — visibility research and MVP completion
+- Identify explored-area and visibility semantics by controlled experiments, including changes in observed state and player perspective.
+- Export only confirmed accessible terrain/objects and allowed attributes; exclude hidden details even for visible objects.
+- Negative tests: undiscovered and hostile private state changes cannot leak through snapshot output.
+- Validate complete MVP with HotA 1.8.1 single-player scenario saves. Document unsupported cases.
+
+## Later
+Additional supported versions, campaign/multiplayer (only after explicit visibility and fair-play constraints), ergonomic options and optional interface. No automatic ChatGPT upload in MVP.

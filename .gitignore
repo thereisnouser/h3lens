@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+dist/
+build/
+*.egg-info/
+
+# Local research inputs and outputs
+/saves/
+/local/
+/snapshots/
+/research-data/
+*.gm[1-8]
+*.GM[1-8]
+*.cgm
+*.CGM
+*.h3svx
+*.H3SVX
+*.raw.json
+snapshot*.json
+.env
