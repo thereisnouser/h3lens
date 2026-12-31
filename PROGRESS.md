@@ -159,3 +159,7 @@ PR #12 merged via b92e8d9819be092e027fa112a5dee3e9c75c78a6. CI runs 53026392574 
 ## M2.46–47 candidate hero name integration
 
 PR #13 merged via 822c5834bd64be544bc42d8285080d6c6a1194d0. Final CI runs 53026585293 and 53026580233 successful. Source and integration tests reviewed. Actual local independent Python scan of 25 GM1/GM2 files using raw DEFLATE reproduced turn/array/roster/signature, name window, minimum bounds and army sentinel/count checks: 25 files, 27 references, 14 distinct names; input SHA-256 unchanged. This did not invoke repository modules, compare every numeric attribute to UI, or independently establish ownership. Earlier historical local scan claims were not all independently audited. Next: prioritize strict container integrity investigation and ownership before public export; additional fields remain candidate research. 
+
+## M2.48 container integrity audit
+
+Actual local read-only audit: 25/25 raw DEFLATE EOF and exact eight-byte trailer, 25/25 ISIZE matches, 0/25 standard decoded CRC32 matches. All input SHA-256 unchanged. See SAVE_FORMAT.md. Strict reader unchanged; next investigate checksum scope using controlled pairs and reference implementation. No production export.
