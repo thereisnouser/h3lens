@@ -39,3 +39,7 @@ Obtain the map size/levels, before/after UI evidence, and another movement pair 
 - How player perspective and explored/visible tiles are represented; which visible object fields the UI actually reveals.
 - Whether h3sed code reuse is technically justified.
 - Timing of the first usable release; licensing and public repository are agreed.
+
+## Experiment 03 — second movement (2026-12-31)
+
+User confirmed map size M (72 × 72). Third save has the same inner signature and version bytes; raw DEFLATE reaches EOF, trailer ISIZE matches 442764 bytes, CRC mismatch persists. Within the previously hypothesized block [423495, 433863), the second movement changes 51 bytes, all 0 to 1, all on the same record parity as experiment 02. Across the three saves, 107 distinct bytes change monotonically. This supports the exploration hypothesis but does not establish origin, layer or player semantics. Screenshots and a no-action control remain pending; no visibility export is authorized by these findings.
