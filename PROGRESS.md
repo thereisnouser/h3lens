@@ -207,3 +207,7 @@ Executed in local container: compared git hash-object for all 13 parser modules 
 ## M2.63–65 candidate snapshot
 
 PR #15 merged via c711642db529d7ba1ef2956ad19e342171e14957. Initial CI failed Ruff formatting only; corrected signature formatting. Final runs 53038729807 and 53038724219 successful. Review: internal immutable composition, rejects mismatched player indices, propagates decoder errors. Duplicate player lookup is accepted for now. Mocked composition tests do not establish ownership or visibility. No public export. Next design verification boundary; CRC and ownership remain unresolved. No local integration execution in M2.65.
+
+## M2.68 independently executed trailer experiment
+
+Local Python execution on 25 GM1/GM2 files: raw DEFLATE from byte 10 reached EOF with exactly 8 unused trailer bytes and matching little-endian ISIZE in 25/25. Stored first trailer word matched neither decoded CRC32, compressed payload CRC32 nor decoded Adler32 in any sample. SHA-256 before/after matched 25/25. Equal stored words despite differing decoded CRC32: blue-resources pair D021D227; resources pair 99C417E0; roster-first/second C77C2867; test-after-2/control 45E346DF; hero-after/roster-before 729B9DF6. No integrity algorithm established. Earlier M2.31–62 local execution and source identity claims without execution evidence must be treated as unverified; this experiment independently confirms only the trailer findings above. Public export remains blocked. No production changes.
