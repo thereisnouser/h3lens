@@ -91,3 +91,7 @@ Confirmed offset 12 cannot identify current turn in multiplayer. Candidate curre
 ## M2.18 current-turn candidate
 
 Unique empirical signature and expected color match in 20/20 local samples, including Hot Seat pair. Absolute offset rejected. See SAVE_FORMAT.md. Next: candidate-only decoder with synthetic missing/ambiguous/invalid tests, then review; production export remains gated by integrity and perspective validation.
+
+## M2.19–20 active player candidate decoder
+
+PR #5 merged via 3a4b6bf98804fe3a76b5b15f47d64fd9bd189b26. Implementation fee8c0634b26c45e858068abc96713f5302880e4, 16 synthetic cases. CI runs 52998243195 and 52998233470 passed locked sync, lint, format and pytest on Python 3.12 and 3.13. Review accepts candidate-only helper: missing, ambiguous and invalid matches rejected, no ownership inference. Empirical signature and integrity remain unresolved for production. Next: internal consistency checks between candidate turn index, player array and human slot; no export until gates are satisfied.
