@@ -5,7 +5,7 @@ requires-python = ">=3.12"
 dependencies = []
 
 [dependency-groups]
-dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
+dev = ["jsonschema>=4.23,<5", "pytest>=8,<10", "ruff>=0.9,<1"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
