@@ -1,5 +1,5 @@
 import json
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, dataclass, replace
 from pathlib import Path
 
 import jsonschema
@@ -56,3 +56,62 @@ def test_deterministic(snapshot: GameSnapshot) -> None:
 def test_frozen_resources(snapshot: GameSnapshot) -> None:
     with pytest.raises(FrozenInstanceError):
         snapshot.player.resources.gold = 0
+
+
+@dataclass(frozen=True, slots=True)
+class ExtendedResources(ResourceSnapshot):
+    internal_data: str = "private"
+
+
+@dataclass(frozen=True, slots=True)
+class ExtendedHero(HeroSnapshot):
+    internal_data: str = "private"
+
+
+@dataclass(frozen=True, slots=True)
+class ExtendedStack(ArmyStackSnapshot):
+    internal_data: str = "private"
+
+
+@dataclass(frozen=True, slots=True)
+class ExtendedSkills(PrimarySkillsSnapshot):
+    internal_data: str = "private"
+
+
+@dataclass(frozen=True, slots=True)
+class ExtendedPlayer(PlayerSnapshot):
+    internal_data: str = "private"
+
+
+@dataclass(frozen=True, slots=True)
+class ExtendedGame(GameSnapshot):
+    internal_data: str = "private"
+
+
+def test_extra_fields_never_project(snapshot: GameSnapshot) -> None:
+    hero = snapshot.player.heroes[0]
+    extended_hero = ExtendedHero(
+        id=hero.id,
+        name=hero.name,
+        experience=hero.experience,
+        mana=hero.mana,
+        movement=hero.movement,
+        max_movement=hero.max_movement,
+        primary_skills=ExtendedSkills(1, 2, 2, 1),
+        army=(ExtendedStack(56, 24), *hero.army[1:]),
+    )
+    extended = ExtendedGame(
+        "1.0",
+        ExtendedPlayer(
+            0, ExtendedResources(20, 10, 20, 10, 10, 10, 17500), 69, (extended_hero,)
+        ),
+    )
+    assert serialize_draft(extended) == serialize_draft(snapshot)
+
+
+def test_projection_preserves_hero_order(snapshot: GameSnapshot) -> None:
+    hero = snapshot.player.heroes[0]
+    second = replace(hero, id=77)
+    changed = replace(snapshot, player=replace(snapshot.player, heroes=(second, hero)))
+    payload = json.loads(serialize_draft(changed))
+    assert [item["id"] for item in payload["player"]["heroes"]] == [77, 69]
