@@ -119,3 +119,7 @@ Known Isra/Morton records correlate with player slot bytes 0/1 and hero signatur
 ## M2.29 recruitment experiment
 
 Three saves and two screenshots establish candidate selected hero byte 0 and roster bytes 1..8. Existing player array locator fails after recruitment because prefix terminal byte changes 01→02; all eight markers remain valid at same offset. Also Xsi candidate level field 2 contradicts UI level 1. Next: fix locator with regression tests and review count semantics; do not export candidate level or roster as verified ownership. No production changes yet.
+
+## M2.30–31 player array locator regression fix
+
+PR #7 merged via 403f7e95729adc8792ea0e4192fa6c80840a6bf8. CI runs 53023911718 and 53023905584 successful. Independent local reproduction of revised locator on 25 GM1/GM2 files: exactly one candidate each, 23 prefix 01 and two prefix 02; all three roster saves at 170064. All input SHA-256 unchanged. Prefix semantics remain unknown; other values rejected. Research used raw DEFLATE only, production integrity gate unchanged. Next: candidate roster decoder and synthetic validation.
