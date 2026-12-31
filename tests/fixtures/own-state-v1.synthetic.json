@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "player": {
+    "index": 0,
+    "resources": {
+      "wood": 20,
+      "mercury": 10,
+      "ore": 20,
+      "sulfur": 10,
+      "crystal": 10,
+      "gems": 10,
+      "gold": 17500
+    },
+    "selected_hero_id": 69,
+    "heroes": [
+      {
+        "id": 69,
+        "name": "Example Hero",
+        "experience": 62,
+        "mana": 10,
+        "movement": 1068,
+        "max_movement": 1500,
+        "primary_skills": {
+          "attack": 1,
+          "defense": 2,
+          "spell_power": 2,
+          "knowledge": 1
+        },
+        "army": [
+          {
+            "creature_id": 56,
+            "count": 24
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    ]
+  }
+}
