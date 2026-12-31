@@ -21,7 +21,9 @@ def _project_hero(hero: HeroSnapshot) -> dict[str, object]:
             "knowledge": skills.knowledge,
         },
         "army": [
-            None if stack is None else {"creature_id": stack.creature_id, "count": stack.count}
+            None
+            if stack is None
+            else {"creature_id": stack.creature_id, "count": stack.count}
             for stack in hero.army
         ],
     }
