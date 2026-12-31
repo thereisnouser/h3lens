@@ -148,3 +148,7 @@ Direct local read-only inspection: seven UI-labelled samples (resources-after, b
 ## M2.17 Hot Seat control
 
 Two UI-labelled GM2 saves, Red and Purple on day 1, decoded length 312986 each, unique candidate array at 50083. Slot-relative byte 12 is 03 for both human slots in both saves, zero for other slots. Reject interpretation as current-turn identifier. Fourteen decoded bytes differ, ten attributable to save filename; offset 1232 changes 0 to 5, consistent with current color index but not yet validated structurally or across independent maps. Research-only raw DEFLATE inspection; strict production integrity gate unchanged. No saves or raw dumps committed.
+
+## M2.18 current-turn candidate signature
+
+Research-only raw DEFLATE inspection of all 20 local GM1/GM2 samples: absolute offset 1232 is not invariant. Pattern `00` x 8, one byte in 0..7, then `00 00 00 01 00 00 00 FF` occurs exactly once in the entire decoded payload of each sample. Candidate byte offsets: Ascension 1203, Hot Seat and sparse 1232, Small 1279, Large 1275, green/orange/purple maps 1290. Values match previously recorded UI colors: Red 10, Blue 4, Tan 1, Green 1, Orange 1, Purple 3. Teal/Pink untested. All 20 input SHA-256 hashes unchanged during full scan. Signature remains empirical, not a proven structural field; independent validation and ambiguity rejection required. No production decoder or CRC changes.
