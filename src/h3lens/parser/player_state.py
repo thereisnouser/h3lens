@@ -17,8 +17,8 @@ class CandidatePlayerState:
     resources: Resources
 
 
-def decode_candidate_player_state(data: bytes) -> CandidatePlayerState:
-    """Compose research candidates; never use as an authorization boundary."""
+def select_candidate_player_slot(data: bytes) -> tuple[int, bytes]:
+    """Select a research candidate, not an authorization boundary."""
     index = decode_candidate_active_player(data)
     start = locate_candidate_player_array(data) + index * SLOT_SIZE
     slot = data[start : start + SLOT_SIZE]
@@ -26,6 +26,12 @@ def decode_candidate_player_state(data: bytes) -> CandidatePlayerState:
         raise DecodeError("Candidate player slot is inactive")
     if slot[HUMAN_FLAG_OFFSET] != HUMAN_FLAG:
         raise DecodeError("Candidate player is not marked human")
+    return index, slot
+
+
+def decode_candidate_player_state(data: bytes) -> CandidatePlayerState:
+    """Compose research candidates; never use as an authorization boundary."""
+    index, slot = select_candidate_player_slot(data)
     offset = RESOURCE_OFFSET
     return CandidatePlayerState(
         player_index=index,
