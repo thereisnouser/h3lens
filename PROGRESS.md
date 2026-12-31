@@ -6,7 +6,7 @@ Updated: 2026-12-31
 M0 — organization. Initial repository and documentation are being established before implementation.
 
 ## Agreed
-- H3Lens is the project name; one repository, private during MVP.
+- H3Lens is the project name; one public repository, MIT license.
 - Independent read-only parser inside H3Lens, not a fork of an existing editor.
 - Reference h3sed (MIT) where justified; no dependency or code reuse decision made yet.
 - JSON export is limited to the selected player's accessible state. Unproven fields are excluded.
@@ -27,4 +27,4 @@ M1: obtain/review the experimental prototype and authorized local save, confirm 
 - Exact supported container/version signatures and field layouts.
 - How player perspective and explored/visible tiles are represented; which visible object fields the UI actually reveals.
 - Whether h3sed code reuse is technically justified.
-- Public release and project's own licensing.
+- Timing of the first usable release; licensing and public repository are agreed.

@@ -3,7 +3,7 @@
 ## M0 — project setup
 - [x] Compare upstream candidates and licensing
 - [x] Agree on H3Lens name and independent parser architecture
-- [x] Create private repository
+- [x] Create repository; approve public visibility and MIT licensing
 - [ ] Review initial project documents and confirm next research scope
 
 ## M1 — format research and reproducible baseline

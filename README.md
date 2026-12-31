@@ -13,4 +13,4 @@ Planning and format research; no supported implementation or release yet. The in
 - [Progress and next steps](PROGRESS.md)
 - [Save format research](docs/SAVE_FORMAT.md)
 
-This is an independent project, not affiliated with the game's developers. Distribution and the project's own license are deferred until third-party provenance and scope are reviewed.
+This is an independent project, not affiliated with the game's developers. H3Lens is open source under the [MIT License](LICENSE). Third-party code must retain its original notices; no game assets, real saves or raw game-state dumps are distributed.

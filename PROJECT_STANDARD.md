@@ -1,6 +1,6 @@
 # Project standard
 
-Version 0.1.0 | 2026-12-31
+Version 0.1.1 | 2026-12-31
 
 ## Goal and constraints
 
@@ -18,6 +18,11 @@ Version 0.1.0 | 2026-12-31
 `src/h3lens/cli.py` — local CLI orchestration.
 
 These are logical boundaries, not a requirement to create unnecessary modules. No UI, server, database, AI API, or plug-in framework in MVP.
+
+## Licensing and publication
+
+- H3Lens is a public, MIT-licensed project. The license covers original H3Lens contributions; third-party code retains its own license and copyright notices.
+- Review provenance before importing any external code or assets. Never publish real saves, raw dumps, credentials, hidden state, or personal data, including in issues and pull requests.
 
 ## Engineering workflow
 
