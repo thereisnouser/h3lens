@@ -175,3 +175,7 @@ Inspected upstream https://github.com/suurjaak/h3sed/blob/master/src/h3sed/metad
 ## M2.51 research container design
 
 Actual local container audit reproduced 25/25 EOF, ISIZE and scenario headers, 0/25 CRC matches, unchanged SHA-256. Reviewed strict reader and tests. Research-only design and synthetic test plan in SAVE_FORMAT.md. Strict reader unchanged; next implement scoped candidate module and tests. Earlier detailed empirical reports remain pending reproduction.
+
+## M2.52–54 internal research container
+
+PR #14 merged via 8c9e5b2c131f62ab7fb771532c8aa0a92b1ea7a6; final CI runs 53028026749 and 53028021108 successful. Reviewed implementation and 11 synthetic cases. Actual local container execution in M2.54 independently checked 25 files: 25 DEFLATE EOF with matching ISIZE, 25 matching observed outer and inner headers, zero matching CRC32, 25 unchanged SHA-256. This was an independent Python check, not execution of repository modules. Strict reader unchanged; no CLI/export path. repr=False is not a security boundary. Next: execute actual repository modules on authorized samples and compare with UI evidence. Earlier detailed empirical claims remain unverified until reproduced.
