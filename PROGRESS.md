@@ -111,3 +111,7 @@ Isra before/after movement screenshots and saves establish candidate relative of
 ## M2.27 hero signature research
 
 30-byte empirical masked signature tested on 22 local saves; known name alignment confirmed in six Isra/Morton samples. 212–215 matches per save, so not a deployed-hero or ownership locator. Next: investigate own roster references and deployed status; no production decoder yet.
+
+## M2.28 candidate roster references
+
+Known Isra/Morton records correlate with player slot bytes 0/1 and hero signature byte 9. Full 22-file recheck: 19 unique matches using byte 0, three misses, including two where slot bytes 0/1 differ. Signature completeness and roster semantics unresolved. Next: controlled second-hero recruitment and selection saves; no production changes.
