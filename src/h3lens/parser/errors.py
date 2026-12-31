@@ -12,3 +12,7 @@ class SizeLimitError(SaveError):
 
 class UnsupportedFormatError(SaveError):
     """Unrecognized scenario header."""
+
+
+class DecodeError(SaveError):
+    """Invalid binary field or bounds."""
