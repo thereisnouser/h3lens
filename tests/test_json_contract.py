@@ -5,6 +5,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+from h3lens.export.semantics import validate_hero_selection
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -45,3 +47,31 @@ def test_invalid_snapshot(validator, snapshot, path, value):
     target[path[-1]] = value
     with pytest.raises(jsonschema.ValidationError):
         validator.validate(invalid)
+
+
+def validate_draft(validator, snapshot):
+    validator.validate(snapshot)
+    player = snapshot["player"]
+    validate_hero_selection(player["heroes"], player["selected_hero_id"])
+
+
+def test_combined_valid_snapshot(validator, snapshot):
+    validate_draft(validator, snapshot)
+
+
+def test_combined_duplicate_hero(validator, snapshot):
+    snapshot["player"]["heroes"].append(copy.deepcopy(snapshot["player"]["heroes"][0]))
+    with pytest.raises(ValueError, match="Duplicate hero ID"):
+        validate_draft(validator, snapshot)
+
+
+def test_combined_missing_selection(validator, snapshot):
+    snapshot["player"]["selected_hero_id"] = 77
+    with pytest.raises(ValueError, match="Selected hero is absent"):
+        validate_draft(validator, snapshot)
+
+
+def test_combined_structure_first(validator, snapshot):
+    snapshot["player"]["heroes"] = [{"id": []}]
+    with pytest.raises(jsonschema.ValidationError):
+        validate_draft(validator, snapshot)
