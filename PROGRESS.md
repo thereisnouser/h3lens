@@ -71,3 +71,7 @@ Strict bounded gzip/header inspection, synthetic tests, uv configuration and CI 
 ## M2 foundation — merged
 
 PR #1 squash merged as 2cfb63d07d0656f193f4c25a8bd87985854baf36. Locked CI push and PR runs 52987990918 and 52987997656 succeeded on Python 3.12 and 3.13; 12 synthetic tests, Ruff lint and format. Review accepted the narrow container inspection scope. No full save validation or export; Windows CI not yet exercised. Real HotA CRC semantics remain unresolved and strict rejection remains in place. Next: research integrity semantics before implementing real-save decoding.
+
+## M2.3 binary reader
+
+PR #2 merged after successful locked CI runs 52988806934 and 52988797598 on Python 3.12/3.13. Seven synthetic cases added (19 total). Review: bounded reads, atomic failure, typed errors, little-endian decoding; no real-save integration. Next: isolated resource record decoder, without assuming ownership or record discovery. CRC blocker remains.
