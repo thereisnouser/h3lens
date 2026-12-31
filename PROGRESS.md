@@ -127,3 +127,7 @@ PR #7 merged via 403f7e95729adc8792ea0e4192fa6c80840a6bf8. CI runs 53023911718 a
 ## M2.32–33 candidate hero roster decoder
 
 PR #8 merged via d8bcb4917cfc5def2b14f1aee7dca4780a338f3b. CI runs 53024555332 and 53024548674 passed Python 3.12/3.13. 14 synthetic cases. Independent local reproduction of locator and roster algorithm on 25 GM1/GM2 saves using previously labelled player colors: 25 consistent candidates, 23 single-hero and two two-hero rosters; three selections absent. Recruitment pair matches UI; all input hashes unchanged. Research raw DEFLATE only; not end-to-end production validation. Empty/gapped/full rosters not independently UI validated. Next: improve candidate hero record locator, investigate known blue-before miss and reject ambiguity. Ownership and integrity gates unchanged.
+
+## M2.34 hero locator signature refinement
+
+Investigated blue-before miss: signature bytes 18..25 vary. Refined requested-ID pattern resolves all 27 roster references across 25 local saves uniquely (old 26/27). Input hashes unchanged. See SAVE_FORMAT.md. Next: internal candidate locator with bounds, missing/ambiguous and overlapping-match tests; no public export or integrity changes.
