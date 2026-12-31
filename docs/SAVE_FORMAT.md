@@ -184,3 +184,7 @@ Local raw-DEFLATE scan of all 25 GM1/GM2 samples: unique candidate turn, array a
 ## M2.43 candidate hero name window
 
 Direct local Python raw-DEFLATE scan of 25 GM1/GM2 files, selecting candidate active slot and its roster references: 27 unique signature resolutions, 14 distinct ASCII names. At signature+168, each 13-byte window contains a nonempty ASCII name followed exclusively by NUL bytes. Observed lengths 3–8. Byte +181 is 01 for Korbac and Gretchin references, 00 for all others. This supports but does not prove a 13-byte field boundary. Non-ASCII encoding, maximum length, custom names and padding rules remain unverified. SHA-256 of all 25 inputs unchanged. No production decoder or export changes.
+
+## M2.48 container integrity audit
+
+Direct read-only local Python audit of 25 GM1/GM2 files: identical 10-byte header 1f8b080000000000000b; raw DEFLATE reaches EOF in 25/25, exactly 8 unused bytes in 25/25, trailer ISIZE matches decoded length in 25/25. Stored CRC differs from CRC32(decoded), CRC32(compressed payload), and Adler32(decoded) in 25/25. Stored CRC equal across resources-before/after (99c417e0), blue-resources-before/after (d021d227), roster-first/second (c77c2867), test-after-2/control (45e346df), despite differing decoded CRCs. SHA-256 all inputs unchanged. No checksum algorithm established. Strict reader unchanged; do not treat DEFLATE/ISIZE as integrity proof. Prior local research reports not independently audited in full by this container-only scan.
