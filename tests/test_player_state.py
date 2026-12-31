@@ -9,10 +9,13 @@ from h3lens.parser.player_state import decode_candidate_player_state
 from h3lens.parser.resources import Resources
 
 
-def fixture(index: int, *, inactive: bool = False) -> bytes:
+def fixture(index: int, *, inactive: bool = False, human: bool = True) -> bytes:
     slots = []
     for i in range(8):
-        prefix = b"\xff" * 25 if inactive and i == index else bytes(25)
+        prefix = bytearray(25)
+        prefix[12] = 3 if human else 0
+        if inactive and i == index:
+            prefix = bytes.fromhex("ffffffffffffffffffffff000000000000ff03ff3fff00ffff")
         resources = struct.pack("<7I", i, 2, 3, 4, 5, 6, 1000 + i)
         slots.append(prefix + b"\xff" * 71 + resources + bytes(25))
     return PREFIX + bytes([index]) + SUFFIX + b"gap" + ARRAY_PREFIX + b"".join(slots)
@@ -34,3 +37,8 @@ def test_inactive_candidate_rejected() -> None:
 def test_invalid_candidates_rejected(data: bytes) -> None:
     with pytest.raises(DecodeError):
         decode_candidate_player_state(data)
+
+
+def test_nonhuman_candidate_rejected() -> None:
+    with pytest.raises(DecodeError, match="not marked human"):
+        decode_candidate_player_state(fixture(5, human=False))
