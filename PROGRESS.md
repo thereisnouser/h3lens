@@ -143,3 +143,7 @@ Local scan of 25 saves resolved 27 candidate hero references and extracted name 
 ## M2.38–39 candidate numeric hero attributes
 
 PR #10 merged via 563830d4d7c567092bd0ddde62b00d626fe657a5. CI runs 53025665911 and 53025655869 successful. Independent local Python raw-DEFLATE reproduction on 25 GM1/GM2 files resolved 27 requested references and checked 189 army slots; all sentinel/count pairs consistent, input SHA-256 unchanged. Numeric offsets reproduced Morton, Isra and Xsi documented values. Not an end-to-end production validation or independent UI verification of all fields. Next: candidate composition and ownership/noninterference checks. Strict CRC and export gates unchanged.
+
+## M2.40–42 candidate hero state composition
+
+PR #11 merged via 6e8a9d3e1347de1316e175ae2984ecd28d328997. Initial CI formatting failure corrected in 5623a6a; final runs 53026068495 and 53026063582 successful. Local independent raw-DEFLATE reproduction of turn, array, roster, signature, bounds and army consistency checks passed 25/25 files and 27 references; SHA-256 unchanged. This is not execution of the complete production decoder or proof of ownership/noninterference. Next: verify name field width and encoding, then candidate name decoding. Strict integrity and export gates unchanged.
