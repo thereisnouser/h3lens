@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "H3Lens draft own-state contract",
+  "description": "Synthetic contract only; validation does not authorize export.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "player"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "player": {
+      "$ref": "#/$defs/player"
+    }
+  },
+  "$defs": {
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "resources",
+        "selected_hero_id",
+        "heroes"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "resources": {
+          "$ref": "#/$defs/resources"
+        },
+        "selected_hero_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 254
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "heroes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hero"
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wood",
+        "mercury",
+        "ore",
+        "sulfur",
+        "crystal",
+        "gems",
+        "gold"
+      ],
+      "properties": {
+        "wood": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "mercury": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "ore": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "sulfur": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "crystal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "gems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "gold": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    },
+    "hero": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "experience",
+        "mana",
+        "movement",
+        "max_movement",
+        "primary_skills",
+        "army"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 254
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "experience": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "mana": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "movement": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "max_movement": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "primary_skills": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "attack",
+            "defense",
+            "spell_power",
+            "knowledge"
+          ],
+          "properties": {
+            "attack": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "defense": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "spell_power": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "knowledge": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          }
+        },
+        "army": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/stack"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "creature_id",
+        "count"
+      ],
+      "properties": {
+        "creature_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967294
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      }
+    }
+  }
+}
