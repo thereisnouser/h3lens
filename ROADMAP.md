@@ -27,3 +27,7 @@
 
 ## Later
 Additional supported versions, campaign/multiplayer (only after explicit visibility and fair-play constraints), ergonomic options and optional interface. No automatic ChatGPT upload in MVP.
+
+## Parallel development while verification is blocked
+
+The integrity and visibility requirements above remain mandatory release gates. Research candidates never authorize public export. Development may proceed independently on synthetic schema fixtures, field semantics, rejection tests and controlled UI comparisons. No public save-to-JSON CLI or successful verification constructor until the evidence requirements in docs/VERIFICATION.md are satisfied. Prioritize reproducible experiments over repeated checksum guesses. Track unresolved integrity separately from candidate decoding progress.
