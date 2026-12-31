@@ -1,0 +1,36 @@
+import pytest
+
+from h3lens.parser.errors import DecodeError
+from h3lens.parser.player_array import locate_candidate_player_array
+
+
+def fixture() -> bytes:
+    active = bytes(25) + b"\xff" * 71 + bytes(53)
+    inactive = b"\xff" * 96 + bytes(53)
+    return bytes(11) + b"\x01" + active + inactive * 4 + active + inactive * 2
+
+
+def test_sparse_slots() -> None:
+    assert locate_candidate_player_array(b"header" + fixture()) == 18
+
+
+def test_array_at_exact_end() -> None:
+    assert locate_candidate_player_array(fixture()) == 12
+
+
+def test_ambiguous_arrays() -> None:
+    with pytest.raises(DecodeError, match="Ambiguous"):
+        locate_candidate_player_array(fixture() * 2)
+
+
+@pytest.mark.parametrize("data", [b"", fixture()[1:], fixture()[:-1]])
+def test_missing_or_truncated(data: bytes) -> None:
+    with pytest.raises(DecodeError, match="not found"):
+        locate_candidate_player_array(data)
+
+
+def test_invalid_slot_marker() -> None:
+    data = bytearray(fixture())
+    data[12 + 7 * 149 + 25] = 0
+    with pytest.raises(DecodeError, match="not found"):
+        locate_candidate_player_array(bytes(data))
