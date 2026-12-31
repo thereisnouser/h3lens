@@ -147,3 +147,7 @@ PR #10 merged via 563830d4d7c567092bd0ddde62b00d626fe657a5. CI runs 53025665911 
 ## M2.40–42 candidate hero state composition
 
 PR #11 merged via 6e8a9d3e1347de1316e175ae2984ecd28d328997. Initial CI formatting failure corrected in 5623a6a; final runs 53026068495 and 53026063582 successful. Local independent raw-DEFLATE reproduction of turn, array, roster, signature, bounds and army consistency checks passed 25/25 files and 27 references; SHA-256 unchanged. This is not execution of the complete production decoder or proof of ownership/noninterference. Next: verify name field width and encoding, then candidate name decoding. Strict integrity and export gates unchanged.
+
+## M2.43 candidate hero name research
+
+Direct local scan: 25 files, 27 roster references, 14 distinct ASCII names, NUL padding within 13-byte window at signature+168; all input hashes unchanged. See SAVE_FORMAT.md. Next: candidate ASCII-only name decoder with explicit rejection of unsupported names; defer broader encoding until evidence. No production export.
