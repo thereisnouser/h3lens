@@ -163,3 +163,7 @@ PR #13 merged via 822c5834bd64be544bc42d8285080d6c6a1194d0. Final CI runs 530265
 ## M2.48 container integrity audit
 
 Actual local read-only audit: 25/25 raw DEFLATE EOF and exact eight-byte trailer, 25/25 ISIZE matches, 0/25 standard decoded CRC32 matches. All input SHA-256 unchanged. See SAVE_FORMAT.md. Strict reader unchanged; next investigate checksum scope using controlled pairs and reference implementation. No production export.
+
+## M2.49 checksum scope audit
+
+Direct local Python read-only audit of 25 GM1/GM2 files: raw DEFLATE EOF and ISIZE match 25/25; stored CRC matches none of decoded CRC32, compressed payload CRC32, Adler32, inverted CRC32, CRC32 seeded with FFFFFFFF, or CRC32 of any nonempty decoded prefix. Five equal-stored-CRC pairs with differing decoded bytes: blue-resources before/after (12), resources before/after (12), roster first/second (11), test-after-2/control (6), hero-after/roster-before (18). SHA-256 unchanged. No checksum algorithm established. Reference implementation not re-inspected in this step. Strict reader unchanged. Next: inspect reference behavior and decide whether an explicitly unverified research-only reader is appropriate, without weakening production integrity or visibility gates.
