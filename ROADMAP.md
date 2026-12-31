@@ -4,12 +4,12 @@
 - [x] Compare upstream candidates and licensing
 - [x] Agree on H3Lens name and independent parser architecture
 - [x] Create repository; approve public visibility and MIT licensing
-- [ ] Review initial project documents and confirm next research scope
+- [x] Review initial project documents and confirm next research scope
 
 ## M1 — format research and reproducible baseline
-- Recover authorized experimental prototype and reference sample; distinguish original code from third-party code.
-- Review h3sed MIT-licensed parsing techniques and provenance; test its actual HotA 1.8.1 compatibility without using editor operations.
-- Identify container, version, player perspective, date and own-state fields from controlled saves; document findings.
+- [x] Recover authorized experimental prototype and reference sample; distinguish original code from third-party code.
+- [x] Review h3sed MIT-licensed parsing techniques and provenance; test its actual reference-save compatibility without using editor operations (cross-parser agreement, not an independent in-game verification).
+- [ ] Determine container integrity semantics across fresh saves; verify version, player perspective, date and own-state fields against controlled game observations.
 - Establish synthetic/minimal test fixtures without shipping game assets or raw saves.
 
 ## M2 — read-only own-state export
