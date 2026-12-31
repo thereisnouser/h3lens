@@ -251,3 +251,7 @@ PR #18 merged as 032834f73d07e73ccabd2252bab163eeb3d3459c. Final CI runs 5304606
 ## M2.101 draft JSON contract
 
 PR #19 merged as 436244b7674396dfa0955e965933c9104d23f8af. Final CI 53057287469, 53057283208 succeeded. Draft 2020-12 schema, synthetic fixture, locked jsonschema dev dependency, 20 structural/semantic/integration cases. Combined validation is test-only. JSON Schema integer semantics permit integral JSON numbers such as 1.0; no lexical integer enforcement. Semantic helper assumes structurally validated input. No save export authorized. Earlier M2.93–95 claims of local terminal/DNS checks were not supported by terminal tool calls; actual dependency resolution and tests ran in CI.
+
+## M2.106 draft snapshot model
+
+PR #20 merged as 825426d9730b5fc382844f8008bd8446741b1d79. Final CI 53057780163, 53057775700 succeeded. Six frozen/slotted DTOs and deterministic draft JSON serialization; three synthetic tests, 190 tests passed in preceding CI. Runtime validation and deep immutability for incorrectly typed inputs are not guaranteed. No parser adapter or export authorization. Next: explicit allowlisted projection and negative boundary tests.
