@@ -34,3 +34,25 @@ def test_invalid_slot_marker() -> None:
     data[12 + 7 * 149 + 25] = 0
     with pytest.raises(DecodeError, match="not found"):
         locate_candidate_player_array(bytes(data))
+
+
+@pytest.mark.parametrize("value", [1, 2])
+def test_observed_prefix_values(value: int) -> None:
+    data = bytearray(fixture())
+    data[11] = value
+    assert locate_candidate_player_array(bytes(data)) == 12
+
+
+@pytest.mark.parametrize("value", [0, 3, 255])
+def test_unobserved_prefix_values(value: int) -> None:
+    data = bytearray(fixture())
+    data[11] = value
+    with pytest.raises(DecodeError, match="not found"):
+        locate_candidate_player_array(bytes(data))
+
+
+def test_ambiguous_different_prefix_values() -> None:
+    second = bytearray(fixture())
+    second[11] = 2
+    with pytest.raises(DecodeError, match="Ambiguous"):
+        locate_candidate_player_array(fixture() + bytes(second))
