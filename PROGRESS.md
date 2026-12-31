@@ -115,3 +115,7 @@ Isra before/after movement screenshots and saves establish candidate relative of
 ## M2.28 candidate roster references
 
 Known Isra/Morton records correlate with player slot bytes 0/1 and hero signature byte 9. Full 22-file recheck: 19 unique matches using byte 0, three misses, including two where slot bytes 0/1 differ. Signature completeness and roster semantics unresolved. Next: controlled second-hero recruitment and selection saves; no production changes.
+
+## M2.29 recruitment experiment
+
+Three saves and two screenshots establish candidate selected hero byte 0 and roster bytes 1..8. Existing player array locator fails after recruitment because prefix terminal byte changes 01→02; all eight markers remain valid at same offset. Also Xsi candidate level field 2 contradicts UI level 1. Next: fix locator with regression tests and review count semantics; do not export candidate level or roster as verified ownership. No production changes yet.
