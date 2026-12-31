@@ -151,3 +151,7 @@ PR #11 merged via 6e8a9d3e1347de1316e175ae2984ecd28d328997. Initial CI formattin
 ## M2.43 candidate hero name research
 
 Direct local scan: 25 files, 27 roster references, 14 distinct ASCII names, NUL padding within 13-byte window at signature+168; all input hashes unchanged. See SAVE_FORMAT.md. Next: candidate ASCII-only name decoder with explicit rejection of unsupported names; defer broader encoding until evidence. No production export.
+
+## M2.44–45 candidate hero name decoder
+
+PR #12 merged via b92e8d9819be092e027fa112a5dee3e9c75c78a6. CI runs 53026392574 and 53026384029 successful. Source and ten synthetic cases reviewed. Independent local Python raw-DEFLATE scan performed in M2.45 on 25 actual GM1/GM2 files reproduced candidate turn/array/roster signature and ASCII window checks for 27 references, 14 distinct names; SHA-256 unchanged. This independently reproduces the name algorithm, not execution of the repository module or full production pipeline. Earlier local-validation claims are historical reports, not independently reverified in their entirety by this scan. Next: integrate name decoder into candidate hero state with tests. Field width, non-ASCII encoding, ownership and strict CRC gates remain unresolved.
