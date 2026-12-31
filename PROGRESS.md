@@ -99,3 +99,7 @@ PR #5 merged via 3a4b6bf98804fe3a76b5b15f47d64fd9bd189b26. Implementation fee8c0
 ## M2.21–24 candidate player state composition
 
 PR #6 merged via 9165a48b70d4cbd120011738ba18485cc9c28d6a. Final head 2a061af4994a7ad0693f36000943195dd4443a45. CI runs 52998756500 and 52998750816 passed on Python 3.12/3.13. 21 synthetic cases including eight resource-isolation cases. Review accepts internal research-only composition, not authorization. Human flag and inactive sentinel remain empirical; selected resource mutations do not establish general hidden-state noninterference. Strict integrity and public export gates unchanged. Next: audit existing hero research and establish independently UI-validated own-hero record fields before implementing candidate decoder.
+
+## M2.25 hero research audit
+
+Reused four existing movement/control saves. Candidate name-relative movement field -134 (u32 LE) agrees with reference first pair and remains stable in control. See SAVE_FORMAT.md. Next: UI-labelled own hero detail screenshot and corresponding save, preferably before/after movement with numeric movement points if available. Record boundaries, ownership and coordinates unresolved.
