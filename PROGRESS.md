@@ -131,3 +131,7 @@ PR #8 merged via d8bcb4917cfc5def2b14f1aee7dca4780a338f3b. CI runs 53024555332 a
 ## M2.34 hero locator signature refinement
 
 Investigated blue-before miss: signature bytes 18..25 vary. Refined requested-ID pattern resolves all 27 roster references across 25 local saves uniquely (old 26/27). Input hashes unchanged. See SAVE_FORMAT.md. Next: internal candidate locator with bounds, missing/ambiguous and overlapping-match tests; no public export or integrity changes.
+
+## M2.35–36 candidate hero signature locator
+
+PR #9 merged via fab8c2ceb24545eb7a2ee26bb38a3bbf380aefc0. CI runs 53025015013 and 53025007007 successful. Reviewed source and 13 synthetic cases. Independent local reproduction using raw DEFLATE and candidate turn/array/roster offsets resolved 27/27 requested IDs across 25 GM1/GM2 files uniquely; input SHA-256 unchanged. Signature bounds only, not full record bounds or ownership proof. Next: candidate hero attribute decoder with explicit bounds and UI-grounded fields; strict integrity and export gates unchanged.
