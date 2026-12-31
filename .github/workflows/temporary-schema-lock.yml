@@ -1,0 +1,18 @@
+name: Temporary schema lock generation
+on:
+  push:
+    branches: [feat/json-schema]
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv lock
+      - run: uv sync --locked --python 3.12
+      - run: uv run --locked pytest tests/test_json_contract.py
+      - name: Print generated lock for retrieval
+        if: always()
+        run: cat uv.lock
