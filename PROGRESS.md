@@ -199,3 +199,7 @@ Actual local Python execution in this step: iterated 25 GM1/GM2 files with tempo
 ## M2.61 completed hero module integration
 
 Executed local Python on all 25 GM1/GM2 files. Restored five hero modules; git hash-object matched all five GitHub blob SHAs. Invoked decode_candidate_player_heroes and decode_candidate_player_state: 25 successful, 27 hero records, 14 distinct names, matching player indices, 25 unchanged SHA-256, zero matching CRC. Remaining dependencies include manually reconstructed active_player, player_array and binary modules, not yet verified against GitHub. No production changes. Next verify and restore all remaining dependencies before prototype design; integrity and ownership gates remain open.
+
+## M2.62 exact decoder integration
+
+Executed in local container: compared git hash-object for all 13 parser modules against GitHub main blob SHAs. Replaced the three mismatched temporary equivalents (active_player, player_array, binary) with exact source; all 13 now match. Ran research reader, player state and hero state on 25 GM1/GM2 files: 25 successes, 27 hero records, 14 distinct names, all player indices agree, 25 unchanged SHA-256, zero matching CRC, 25 strict IntegrityError rejections. This validates the current decoder chain on the available corpus, not general ownership, visibility or integrity. No production changes. Next design minimal internal candidate composition and explicit verification boundary; public export remains blocked pending integrity and ownership gates.
