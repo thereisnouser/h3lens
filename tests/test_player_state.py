@@ -42,3 +42,17 @@ def test_invalid_candidates_rejected(data: bytes) -> None:
 def test_nonhuman_candidate_rejected() -> None:
     with pytest.raises(DecodeError, match="not marked human"):
         decode_candidate_player_state(fixture(5, human=False))
+
+
+@pytest.mark.parametrize("index", range(8))
+def test_other_slots_resources_do_not_change_candidate(index: int) -> None:
+    original = fixture(index)
+    changed = bytearray(original)
+    array_start = 17 + 3 + 12
+    for other in range(8):
+        if other != index:
+            offset = array_start + other * 149 + 96
+            struct.pack_into("<7I", changed, offset, 99, 88, 77, 66, 55, 44, 999999)
+    assert decode_candidate_player_state(bytes(changed)) == (
+        decode_candidate_player_state(original)
+    )
