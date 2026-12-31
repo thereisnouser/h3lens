@@ -14,15 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv sync --python ${{ matrix.python }}
-      - name: Export lockfile for review
-        run: base64 -w 0 uv.lock
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run pytest
+      - run: uv sync --locked --python ${{ matrix.python }}
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked pytest
         if: always()
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: lock-${{ matrix.python }}
-          path: uv.lock
