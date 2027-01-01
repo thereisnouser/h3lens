@@ -309,3 +309,8 @@ Actual container Python execution independently reproduced the M2.156 five-file 
 ### M2.158 — CRC32 scope checks
 
 Actual container execution on crc-01 through crc-05 confirmed decoded lengths, trailer CRC values, raw DEFLATE EOF, ISIZE and unchanged inputs. Standard CRC32 of suffixes starting at offsets 5, 13, 809 and 815 matched zero of five samples per offset. Incremental standard CRC32 of every nonempty decoded prefix (2,208,182 total) yielded zero matches. This excludes only the tested scopes and algorithm, not arbitrary internal regions or other representations. Strict integrity remains unresolved. No parser changes.
+
+
+### M2.162 — Controlled Forest town experiment
+
+Actual Python execution on three uploaded town-01/02/03 GM1 saves: decoded length 441574 each, EOF and ISIZE valid, SHA-256 unchanged. Screenshot observations: Forest, red player, Blacksmith added, wood 20→15, gold 20000→19000→18310, recruit pools 14/8→14/8→11/4, garrison empty→empty→4/3, visiting army unchanged. Equal-length decoded diffs: 7 bytes for construction, 15 for recruitment. Forest substring at 171933 (not NUL-terminated in these samples). Candidate garrison IDs at 171871 and counts at 171899, seven LE u32 each, empty FFFFFFFF/0; final IDs 16/14 and counts 4/3. Candidate recruit pools at 171939, first two LE u16 values match screenshots; seven-value extent not established. Construction byte 171863 changes 0→1; bytes 172030 and 172038 change 128→129. Ownership, record boundaries, faction and building mask semantics unresolved. No export or parser changes. Prior unsupported local execution claims in M2.156–161 must not be considered independently verified by this experiment.
