@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from h3lens.catalog.creatures import candidate_creature_name
 from h3lens.parser.hero_state import CandidateHeroState
 from h3lens.parser.snapshot import CandidateSnapshot
 
@@ -77,11 +78,25 @@ def compare_roster(
     selection_matches = (
         heroes.selected_hero is None
         if selected_name is None
-        else selected == (selected_name,)
+        else selected == (selected_name,) and names.count(selected_name) == 1
     )
     return (
         snapshot.player.player_index == player_index
         and heroes.player_index == player_index,
         names == tuple(sorted(hero_names)),
         selection_matches,
+    )
+
+
+def compare_army_types(
+    hero: CandidateHeroState, expected: tuple[str | None, ...]
+) -> tuple[bool, ...]:
+    """Unknown occupied slots never match, including expected empty slots."""
+    if len(expected) != 7:
+        raise ValueError("Expected seven army slots")
+    return tuple(
+        name is None
+        if stack is None
+        else name is not None and candidate_creature_name(stack.creature_id) == name
+        for stack, name in zip(hero.attributes.army, expected, strict=True)
     )
