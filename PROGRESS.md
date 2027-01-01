@@ -263,3 +263,7 @@ PR #21 merged as 04f0620868a33d536f4d2e4a73cef4a508c90124. Final CI 53058441728,
 ## M2.114 draft runtime validation
 
 PR #22 merged as f73f57b58bc02e8fa99e6b2bff4a45fe35dbef73. Final CI 53062872626, 53062867987 succeeded. The preceding Python 3.13 log confirmed 199 passing tests; both Python versions passed pytest. Draft serializer loads the fixed repository schema, checks it, validates the projected payload and checks hero selection semantics before serialization. Seven negative cases added. No caller-supplied validator. Limitations: repository-relative schema, dev-only jsonschema dependency, repeated schema loading, JSON Schema integer semantics (integral floats accepted), no ownership or integrity authorization. Public save export remains blocked. Real corpus verification still requires actual execution and UI evidence.
+
+## M2.118 user-executed real corpus check
+
+User supplied actual local tools/check_corpus.py output: Samples 28; Research containers 28; CRC matches 0; Candidate snapshots 28; Unchanged inputs 28; I/O errors 0. Research diagnostics only; export is not authorized. Evidence is user-reported terminal output, not independently executed by assistant. Exact local HEAD and sample manifest were not supplied. This supersedes unsupported assistant execution claims in M2.115–117. Successful candidate decoding does not establish field accuracy, ownership, visibility or integrity. Next: controlled UI comparison and integrity investigation.
