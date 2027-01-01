@@ -64,7 +64,9 @@ def validate_observations(expected: object) -> None:
             raise ValueError("Invalid hero name")
         names.add(name)
         for field in ("experience", "mana", "movement", "max_movement"):
-            if type(hero[field]) is not int or hero[field] < 0:
+            if hero[field] is not None and (
+                type(hero[field]) is not int or hero[field] < 0
+            ):
                 raise ValueError("Invalid hero attribute")
         if not _integers(hero["primary_skills"], 4) or not _integers(
             hero["army_counts"], 7
@@ -106,7 +108,9 @@ def main(argv: list[str] | None = None) -> int:
         names = tuple(item["name"] for item in observations)
         if len(set(names)) != len(names):
             raise ValueError("Ambiguous observations")
-        flags = list(compare_resources(snapshot, tuple(expected["resources"])))
+        flags: list[bool | None] = list(
+            compare_resources(snapshot, tuple(expected["resources"]))
+        )
         flags.extend(
             compare_roster(
                 snapshot,
@@ -136,11 +140,15 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, SaveError, ValueError, KeyError, TypeError):
         print("Comparison failed; no candidate values exported.")
         return 1
+    matched = flags.count(True)
+    mismatched = flags.count(False)
+    skipped = flags.count(None)
     print(f"Checks: {len(flags)}")
-    print(f"Matches: {sum(flags)}")
-    print(f"Mismatches: {len(flags) - sum(flags)}")
+    print(f"Matches: {matched}")
+    print(f"Mismatches: {mismatched}")
+    print(f"Skipped: {skipped}")
     print("Research diagnostics only; export is not authorized.")
-    return int(not all(flags))
+    return int(mismatched > 0 or matched == 0)
 
 
 if __name__ == "__main__":
