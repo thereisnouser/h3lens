@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from hashlib import sha256
 from pathlib import Path
 
 from h3lens.parser.errors import SaveError
@@ -16,6 +17,61 @@ from h3lens.parser.ui_comparison import (
 )
 
 
+def _integers(values: object, size: int) -> bool:
+    return (
+        isinstance(values, list)
+        and len(values) == size
+        and all(type(value) is int and value >= 0 for value in values)
+    )
+
+
+def validate_observations(expected: object) -> None:
+    if not isinstance(expected, dict) or set(expected) != {
+        "player_index", "resources", "selected_name", "heroes"
+    }:
+        raise ValueError("Invalid observation object")
+    index = expected["player_index"]
+    if type(index) is not int or not 0 <= index <= 7:
+        raise ValueError("Invalid player index")
+    if not _integers(expected["resources"], 7):
+        raise ValueError("Invalid resources")
+    heroes = expected["heroes"]
+    if not isinstance(heroes, list) or len(heroes) > 8:
+        raise ValueError("Invalid roster")
+    names = set()
+    for hero in heroes:
+        if not isinstance(hero, dict) or set(hero) != {
+            "name", "experience", "mana", "movement", "max_movement",
+            "primary_skills", "army_counts", "army_types"
+        }:
+            raise ValueError("Invalid hero object")
+        name = hero["name"]
+        if not isinstance(name, str) or not name.strip() or name in names:
+            raise ValueError("Invalid hero name")
+        names.add(name)
+        for field in ("experience", "mana", "movement", "max_movement"):
+            if type(hero[field]) is not int or hero[field] < 0:
+                raise ValueError("Invalid hero attribute")
+        if not _integers(hero["primary_skills"], 4) or not _integers(
+            hero["army_counts"], 7
+        ):
+            raise ValueError("Invalid skills or army counts")
+        types = hero["army_types"]
+        if not isinstance(types, list) or len(types) != 7:
+            raise ValueError("Invalid army types")
+        for name, count in zip(types, hero["army_counts"], strict=True):
+            if count == 0:
+                if name is not None:
+                    raise ValueError("Invalid empty slot")
+            elif not isinstance(name, str) or not name.strip():
+                raise ValueError("Invalid occupied slot")
+    selected = expected["selected_name"]
+    if selected is not None and (
+        not isinstance(selected, str) or selected not in names
+    ):
+        raise ValueError("Invalid selected hero")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("save", type=Path)
@@ -23,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         expected = json.loads(args.observations.read_text(encoding="utf-8"))
+        validate_observations(expected)
+        before = sha256(args.save.read_bytes()).digest()
         snapshot = decode_candidate_snapshot(read_research_container(args.save).data)
         observations = expected["heroes"]
         names = tuple(item["name"] for item in observations)
@@ -53,6 +111,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             flags.extend(compare_hero(matches[0], observed))
             flags.extend(compare_army_types(matches[0], tuple(item["army_types"])))
+        if sha256(args.save.read_bytes()).digest() != before:
+            raise ValueError("Input changed")
     except (OSError, SaveError, ValueError, KeyError, TypeError):
         print("Comparison failed; no candidate values exported.")
         return 1
