@@ -5,7 +5,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from h3lens.export.draft_serializer import serialize_draft
+from h3lens.export.draft_serializer import serialize_draft as _serialize_draft
 from h3lens.export.model import (
     ArmyStackSnapshot,
     GameSnapshot,
@@ -17,6 +17,12 @@ from h3lens.export.model import (
 from h3lens.export.semantics import validate_hero_selection
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def serialize_draft(snapshot: GameSnapshot) -> str:
+    schema = json.loads((ROOT / "schemas/own-state-v1.schema.json").read_text())
+    validator = jsonschema.Draft202012Validator(schema)
+    return _serialize_draft(snapshot, validate_structure=validator.validate)
 
 
 @pytest.fixture
@@ -115,3 +121,17 @@ def test_projection_preserves_hero_order(snapshot: GameSnapshot) -> None:
     changed = replace(snapshot, player=replace(snapshot.player, heroes=(second, hero)))
     payload = json.loads(serialize_draft(changed))
     assert [item["id"] for item in payload["player"]["heroes"]] == [77, 69]
+
+
+@pytest.mark.parametrize("gold", [-1, True, "100"])
+def test_invalid_gold(snapshot: GameSnapshot, gold: object) -> None:
+    resources = replace(snapshot.player.resources, gold=gold)
+    changed = replace(snapshot, player=replace(snapshot.player, resources=resources))
+    with pytest.raises(jsonschema.ValidationError):
+        serialize_draft(changed)
+
+
+def test_invalid_selected_hero(snapshot: GameSnapshot) -> None:
+    changed = replace(snapshot, player=replace(snapshot.player, selected_hero_id=77))
+    with pytest.raises(ValueError, match="Selected hero is absent"):
+        serialize_draft(changed)
