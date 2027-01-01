@@ -1,5 +1,8 @@
 """Compare internal candidates against manually observed UI values."""
 
+from dataclasses import dataclass
+
+from h3lens.parser.hero_state import CandidateHeroState
 from h3lens.parser.snapshot import CandidateSnapshot
 
 
@@ -20,3 +23,39 @@ def compare_resources(
         resources.gold,
     )
     return tuple(a == b for a, b in zip(actual, expected, strict=True))
+
+
+@dataclass(frozen=True, slots=True)
+class ObservedHero:
+    name: str
+    experience: int
+    mana: int
+    movement: int
+    max_movement: int
+    primary_skills: tuple[int, int, int, int]
+    army_counts: tuple[int, ...]
+
+
+def compare_hero(
+    hero: CandidateHeroState, expected: ObservedHero
+) -> tuple[bool, ...]:
+    """Compare observed fields without returning candidate values."""
+    if len(expected.army_counts) != 7:
+        raise ValueError("Expected seven army slots")
+    attributes = hero.attributes
+    skills = (
+        attributes.attack,
+        attributes.defense,
+        attributes.spell_power,
+        attributes.knowledge,
+    )
+    counts = tuple(0 if stack is None else stack.count for stack in attributes.army)
+    return (
+        hero.name == expected.name,
+        attributes.experience == expected.experience,
+        attributes.mana == expected.mana,
+        attributes.movement == expected.movement,
+        attributes.max_movement == expected.max_movement,
+        skills == expected.primary_skills,
+        counts == expected.army_counts,
+    )
