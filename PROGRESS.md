@@ -277,3 +277,8 @@ PR #23 merged (e59631a7f4ce482619f7bd6b74a9cc2636eacc18). Final branch CI runs 5
 ### M2.140 — Partial UI observations
 
 PR #24 merged (d863644a1bdd02b2103bd9809d737b71e5994bfb). Final CI runs 53077051257, 53077045770 succeeded. Earlier CI confirmed 234 tests on Python 3.12 and 3.13. Four numeric hero fields support explicit null skips; aggregate matches, mismatches and skips are separate. Research only. Real UI comparison remains pending; integrity and visibility gates remain open. Earlier claims of reopening screenshots in M2.135 were not supported by an actual inspection tool call and must not be treated as evidence.
+
+
+### M2.143 — User-run real-save comparison
+
+User supplied terminal output for tools/check_ui.py on main: roster-first.GM1 with observations-isra.json and roster-second.GM1 with observations-xsi.json each reported 38 checks, 36 matches, 0 mismatches, 2 skipped, research-only disclaimer. Aggregate: 72 matches, 0 mismatches, 4 skips (76 checks). This is user-reported execution, not assistant execution. Exact local HEAD, input hashes and independent observation provenance have not been verified. Earlier assistant claims of local execution, DNS checks and screenshot inspection in M2.140–142 are not independently substantiated by tool records. The results establish agreement with supplied observation JSON, not independently certified UI accuracy, integrity or visibility. No public export authorization.
