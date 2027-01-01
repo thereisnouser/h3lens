@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 
 from h3lens.parser.errors import DecodeError
-from h3lens.parser.hero_state import CandidatePlayerHeroes
+from h3lens.parser.hero_decoder import CandidateArmyStack, CandidateHeroAttributes
+from h3lens.parser.hero_state import CandidateHeroState, CandidatePlayerHeroes
 from h3lens.parser.player_state import CandidatePlayerState
 from h3lens.parser.research_container import ResearchContainer
 from h3lens.parser.resources import Resources
@@ -105,3 +106,52 @@ def test_changed_save(
     assert "Comparison failed" in output
     assert "private diagnostic" not in output
     assert "Matches:" not in output
+
+
+def test_hero_success(
+    inputs: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = Path(inputs[1])
+    expected = json.loads(path.read_text(encoding="utf-8"))
+    expected["selected_name"] = "Example Hero"
+    expected["heroes"] = [
+        {
+            "name": "Example Hero",
+            "experience": 62,
+            "mana": 10,
+            "movement": 1068,
+            "max_movement": 1500,
+            "primary_skills": [1, 2, 2, 1],
+            "army_counts": [24, 0, 0, 0, 0, 0, 0],
+            "army_types": ["Skeleton", None, None, None, None, None, None],
+        }
+    ]
+    path.write_text(json.dumps(expected), encoding="utf-8")
+    hero = CandidateHeroState(
+        69,
+        "Example Hero",
+        CandidateHeroAttributes(
+            1500,
+            1068,
+            62,
+            10,
+            1,
+            2,
+            2,
+            1,
+            (CandidateArmyStack(56, 24), None, None, None, None, None, None),
+        ),
+    )
+    monkeypatch.setattr(
+        ui,
+        "decode_candidate_snapshot",
+        lambda data: CandidateSnapshot(
+            CandidatePlayerState(0, Resources(20, 10, 20, 10, 10, 10, 17500)),
+            CandidatePlayerHeroes(0, 69, (hero,)),
+        ),
+    )
+    assert ui.main(inputs) == 0
+    output = capsys.readouterr().out
+    assert "Matches: 24" in output
+    assert "Example Hero" not in output
+    assert "Skeleton" not in output
