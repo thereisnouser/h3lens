@@ -7,7 +7,13 @@ from h3lens.parser.hero_state import CandidateHeroState, CandidatePlayerHeroes
 from h3lens.parser.player_state import CandidatePlayerState
 from h3lens.parser.resources import Resources
 from h3lens.parser.snapshot import CandidateSnapshot
-from h3lens.parser.ui_comparison import ObservedHero, compare_hero, compare_resources, compare_roster
+from h3lens.parser.ui_comparison import (
+    ObservedHero,
+    compare_army_types,
+    compare_hero,
+    compare_resources,
+    compare_roster,
+)
 
 
 @pytest.fixture
@@ -94,3 +100,38 @@ def test_roster(
     assert compare_roster(
         snapshot, player_index=index, hero_names=names, selected_name=selected
     ) == flags
+
+
+def test_army_types(hero: CandidateHeroState) -> None:
+    assert compare_army_types(hero, ("Skeleton", None, None, None, None, None, None)) == (
+        True,
+    ) * 7
+
+
+def test_unknown_army_type(hero: CandidateHeroState) -> None:
+    attributes = replace(
+        hero.attributes,
+        army=(CandidateArmyStack(999, 24), *hero.attributes.army[1:]),
+    )
+    changed = replace(hero, attributes=attributes)
+    assert compare_army_types(changed, (None,) * 7) == (False, *([True] * 6))
+
+
+def test_wrong_army_type(hero: CandidateHeroState) -> None:
+    assert compare_army_types(hero, ("Wight", None, None, None, None, None, None)) == (
+        False, *([True] * 6)
+    )
+
+
+def test_ambiguous_selection(snapshot: CandidateSnapshot) -> None:
+    hero = snapshot.heroes.heroes[0]
+    changed = replace(
+        snapshot,
+        heroes=replace(snapshot.heroes, heroes=(hero, replace(hero, hero_id=77))),
+    )
+    assert compare_roster(
+        changed,
+        player_index=0,
+        hero_names=(hero.name, hero.name),
+        selected_name=hero.name,
+    ) == (True, True, False)
