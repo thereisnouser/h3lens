@@ -3,8 +3,11 @@ from dataclasses import replace
 import pytest
 
 from h3lens.parser.hero_decoder import CandidateArmyStack, CandidateHeroAttributes
-from h3lens.parser.hero_state import CandidateHeroState
-from h3lens.parser.ui_comparison import ObservedHero, compare_hero
+from h3lens.parser.hero_state import CandidateHeroState, CandidatePlayerHeroes
+from h3lens.parser.player_state import CandidatePlayerState
+from h3lens.parser.resources import Resources
+from h3lens.parser.snapshot import CandidateSnapshot
+from h3lens.parser.ui_comparison import ObservedHero, compare_hero, compare_resources, compare_roster
 
 
 @pytest.fixture
@@ -50,3 +53,44 @@ def test_hero_mismatch(
 def test_invalid_army_length(hero: CandidateHeroState, observed: ObservedHero) -> None:
     with pytest.raises(ValueError, match="seven army slots"):
         compare_hero(hero, replace(observed, army_counts=()))
+
+
+@pytest.fixture
+def snapshot(hero: CandidateHeroState) -> CandidateSnapshot:
+    return CandidateSnapshot(
+        CandidatePlayerState(0, Resources(20, 10, 20, 10, 10, 10, 17500)),
+        CandidatePlayerHeroes(0, hero.hero_id, (hero,)),
+    )
+
+
+def test_resources(snapshot: CandidateSnapshot) -> None:
+    assert compare_resources(snapshot, (20, 10, 20, 10, 10, 10, 17500)) == (True,) * 7
+    assert compare_resources(snapshot, (20, 10, 20, 10, 10, 10, 0)) == (
+        True, True, True, True, True, True, False,
+    )
+
+
+def test_invalid_resource_length(snapshot: CandidateSnapshot) -> None:
+    with pytest.raises(ValueError, match="seven resource values"):
+        compare_resources(snapshot, ())
+
+
+@pytest.mark.parametrize(
+    ("index", "names", "selected", "flags"),
+    [
+        (0, ("Example Hero",), "Example Hero", (True, True, True)),
+        (5, ("Example Hero",), "Example Hero", (False, True, True)),
+        (0, (), "Example Hero", (True, False, True)),
+        (0, ("Example Hero",), None, (True, True, False)),
+    ],
+)
+def test_roster(
+    snapshot: CandidateSnapshot,
+    index: int,
+    names: tuple[str, ...],
+    selected: str | None,
+    flags: tuple[bool, bool, bool],
+) -> None:
+    assert compare_roster(
+        snapshot, player_index=index, hero_names=names, selected_name=selected
+    ) == flags
