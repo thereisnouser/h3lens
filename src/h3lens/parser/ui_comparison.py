@@ -29,15 +29,17 @@ def compare_resources(
 @dataclass(frozen=True, slots=True)
 class ObservedHero:
     name: str
-    experience: int
-    mana: int
-    movement: int
-    max_movement: int
+    experience: int | None
+    mana: int | None
+    movement: int | None
+    max_movement: int | None
     primary_skills: tuple[int, int, int, int]
     army_counts: tuple[int, ...]
 
 
-def compare_hero(hero: CandidateHeroState, expected: ObservedHero) -> tuple[bool, ...]:
+def compare_hero(
+    hero: CandidateHeroState, expected: ObservedHero
+) -> tuple[bool | None, ...]:
     """Compare observed fields without returning candidate values."""
     if len(expected.army_counts) != 7:
         raise ValueError("Expected seven army slots")
@@ -51,10 +53,10 @@ def compare_hero(hero: CandidateHeroState, expected: ObservedHero) -> tuple[bool
     counts = tuple(0 if stack is None else stack.count for stack in attributes.army)
     return (
         hero.name == expected.name,
-        attributes.experience == expected.experience,
-        attributes.mana == expected.mana,
-        attributes.movement == expected.movement,
-        attributes.max_movement == expected.max_movement,
+        None if expected.experience is None else attributes.experience == expected.experience,
+        None if expected.mana is None else attributes.mana == expected.mana,
+        None if expected.movement is None else attributes.movement == expected.movement,
+        None if expected.max_movement is None else attributes.max_movement == expected.max_movement,
         skills == expected.primary_skills,
         counts == expected.army_counts,
     )
