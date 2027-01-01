@@ -53,10 +53,14 @@ def compare_hero(
     counts = tuple(0 if stack is None else stack.count for stack in attributes.army)
     return (
         hero.name == expected.name,
-        None if expected.experience is None else attributes.experience == expected.experience,
+        None
+        if expected.experience is None
+        else attributes.experience == expected.experience,
         None if expected.mana is None else attributes.mana == expected.mana,
         None if expected.movement is None else attributes.movement == expected.movement,
-        None if expected.max_movement is None else attributes.max_movement == expected.max_movement,
+        None
+        if expected.max_movement is None
+        else attributes.max_movement == expected.max_movement,
         skills == expected.primary_skills,
         counts == expected.army_counts,
     )
