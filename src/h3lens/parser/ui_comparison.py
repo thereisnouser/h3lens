@@ -1,0 +1,100 @@
+"""Compare internal candidates against manually observed UI values."""
+
+from dataclasses import dataclass
+
+from h3lens.catalog.creatures import candidate_creature_name
+from h3lens.parser.hero_state import CandidateHeroState
+from h3lens.parser.snapshot import CandidateSnapshot
+
+
+def compare_resources(
+    snapshot: CandidateSnapshot, expected: tuple[int, ...]
+) -> tuple[bool, ...]:
+    """Return only equality flags in the UI resource order."""
+    if len(expected) != 7:
+        raise ValueError("Expected seven resource values")
+    resources = snapshot.player.resources
+    actual = (
+        resources.wood,
+        resources.mercury,
+        resources.ore,
+        resources.sulfur,
+        resources.crystal,
+        resources.gems,
+        resources.gold,
+    )
+    return tuple(a == b for a, b in zip(actual, expected, strict=True))
+
+
+@dataclass(frozen=True, slots=True)
+class ObservedHero:
+    name: str
+    experience: int
+    mana: int
+    movement: int
+    max_movement: int
+    primary_skills: tuple[int, int, int, int]
+    army_counts: tuple[int, ...]
+
+
+def compare_hero(hero: CandidateHeroState, expected: ObservedHero) -> tuple[bool, ...]:
+    """Compare observed fields without returning candidate values."""
+    if len(expected.army_counts) != 7:
+        raise ValueError("Expected seven army slots")
+    attributes = hero.attributes
+    skills = (
+        attributes.attack,
+        attributes.defense,
+        attributes.spell_power,
+        attributes.knowledge,
+    )
+    counts = tuple(0 if stack is None else stack.count for stack in attributes.army)
+    return (
+        hero.name == expected.name,
+        attributes.experience == expected.experience,
+        attributes.mana == expected.mana,
+        attributes.movement == expected.movement,
+        attributes.max_movement == expected.max_movement,
+        skills == expected.primary_skills,
+        counts == expected.army_counts,
+    )
+
+
+def compare_roster(
+    snapshot: CandidateSnapshot,
+    *,
+    player_index: int,
+    hero_names: tuple[str, ...],
+    selected_name: str | None,
+) -> tuple[bool, bool, bool]:
+    """Compare UI player, roster and selection without exposing candidate names."""
+    heroes = snapshot.heroes
+    names = tuple(sorted(hero.name for hero in heroes.heroes))
+    selected = tuple(
+        hero.name for hero in heroes.heroes if hero.hero_id == heroes.selected_hero
+    )
+    selection_matches = (
+        heroes.selected_hero is None
+        if selected_name is None
+        else selected == (selected_name,) and names.count(selected_name) == 1
+    )
+    return (
+        snapshot.player.player_index == player_index
+        and heroes.player_index == player_index,
+        names == tuple(sorted(hero_names)),
+        selection_matches,
+    )
+
+
+def compare_army_types(
+    hero: CandidateHeroState, expected: tuple[str | None, ...]
+) -> tuple[bool, ...]:
+    """Unknown occupied slots never match, including expected empty slots."""
+    if len(expected) != 7:
+        raise ValueError("Expected seven army slots")
+    return tuple(
+        name is None
+        if stack is None
+        else name is not None and candidate_creature_name(stack.creature_id) == name
+        for stack, name in zip(hero.attributes.army, expected, strict=True)
+    )
