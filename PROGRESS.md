@@ -304,3 +304,8 @@ Correction: M2.154 and M2.155 claims of independent local execution on 25 files 
 ### M2.157 — Filename normalization experiment
 
 Actual container Python execution independently reproduced the M2.156 five-file trailer values, decoded lengths, EOF, ISIZE and unchanged inputs. Within-state pairs differ only at decoded offset 814 (ASCII digits 1–5). Each filename stem occurs exactly once at offset 809. CRC32 after zeroing or omitting byte 814, or zeroing or omitting the six-byte filename stem, matches zero of five stored checksums in each hypothesis. No general format rule established. Prior M2.156 claims are now independently supported for these measurements; the earlier 25-file claims remain unsupported. Strict gate unchanged.
+
+
+### M2.158 — CRC32 scope checks
+
+Actual container execution on crc-01 through crc-05 confirmed decoded lengths, trailer CRC values, raw DEFLATE EOF, ISIZE and unchanged inputs. Standard CRC32 of suffixes starting at offsets 5, 13, 809 and 815 matched zero of five samples per offset. Incremental standard CRC32 of every nonempty decoded prefix (2,208,182 total) yielded zero matches. This excludes only the tested scopes and algorithm, not arbitrary internal regions or other representations. Strict integrity remains unresolved. No parser changes.
