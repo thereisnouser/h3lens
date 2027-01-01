@@ -272,3 +272,8 @@ User supplied actual local tools/check_corpus.py output: Samples 28; Research co
 ### M2.134 — UI comparison research runner
 
 PR #23 merged (e59631a7f4ce482619f7bd6b74a9cc2636eacc18). Final branch CI runs 53076183867 and 53076177596 succeeded. The earlier test run confirmed 228 passing tests on Python 3.12 and 3.13. Internal comparison covers resources, roster, selection, hero attributes and known army types. The runner validates observations, hashes the save before and after decoding, and reports aggregate flags only. Synthetic runner tests mock the decoder; real UI accuracy, strict container integrity and visibility remain unverified. Duplicate JSON keys and observation size limits remain open. No public export is authorized.
+
+
+### M2.140 — Partial UI observations
+
+PR #24 merged (d863644a1bdd02b2103bd9809d737b71e5994bfb). Final CI runs 53077051257, 53077045770 succeeded. Earlier CI confirmed 234 tests on Python 3.12 and 3.13. Four numeric hero fields support explicit null skips; aggregate matches, mismatches and skips are separate. Research only. Real UI comparison remains pending; integrity and visibility gates remain open. Earlier claims of reopening screenshots in M2.135 were not supported by an actual inspection tool call and must not be treated as evidence.
