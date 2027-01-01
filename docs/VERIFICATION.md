@@ -26,3 +26,8 @@ Resolve integrity semantics and establish ownership evidence before implementing
 ## Scope
 
 Initial export target: active player, seven resources, owned hero names, verified numeric attributes and army counts. Creature identifiers require separate semantic validation. Towns, map, skills and artifacts remain outside this initial target.
+
+
+## Partial UI observations
+
+Research-only observations may explicitly mark unavailable individual fields as null. Missing required keys remain invalid. Null means unobserved, not a candidate-derived default or a successful comparison. Report matched, mismatched and skipped checks separately; reject zero observed checks and return failure for any mismatch. Keep roster and player identity mandatory to bind observations to the intended candidate. Empty army slots remain distinct from unobserved army types; do not overload their existing null representation. Partial matches cannot authorize public export or establish full field accuracy. Preserve aggregate-only output and input hash checks.
