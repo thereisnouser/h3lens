@@ -282,3 +282,8 @@ PR #24 merged (d863644a1bdd02b2103bd9809d737b71e5994bfb). Final CI runs 53077051
 ### M2.143 — User-run real-save comparison
 
 User supplied terminal output for tools/check_ui.py on main: roster-first.GM1 with observations-isra.json and roster-second.GM1 with observations-xsi.json each reported 38 checks, 36 matches, 0 mismatches, 2 skipped, research-only disclaimer. Aggregate: 72 matches, 0 mismatches, 4 skips (76 checks). This is user-reported execution, not assistant execution. Exact local HEAD, input hashes and independent observation provenance have not been verified. Earlier assistant claims of local execution, DNS checks and screenshot inspection in M2.140–142 are not independently substantiated by tool records. The results establish agreement with supplied observation JSON, not independently certified UI accuracy, integrity or visibility. No public export authorization.
+
+
+### M2.149 — Expanded research creature catalog
+
+PR #25 merged (f3dd5d872d293f9c9e787868509a3b6b0827e7d3). CI runs 53082154887 and 53082151377 succeeded; 257 tests passed on Python 3.12 and 3.13. Catalog research-2 contains 189 unique reference mappings from h3sed (118 base, 71 HotA); MIT notice and source blob hashes retained in docs/H3SED_LICENSE.md. Lookup itself does not enforce format version; intended scope is 44.11 only. Reference mappings are not individually UI-verified. Integrity and visibility gates remain open; no public export authorization.
