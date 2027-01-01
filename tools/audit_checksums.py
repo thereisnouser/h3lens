@@ -38,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     if not paths:
         parser.error("No save samples found")
+    fingerprints: dict[int, set[bytes]] = {}
     totals = [0] * 5
     accepted = unchanged = errors = 0
     for path in paths:
@@ -57,6 +58,10 @@ def main(argv: list[str] | None = None) -> int:
             unchanged += 1
             flags = checksum_flags(raw, container.data)
             totals = [a + int(b) for a, b in zip(totals, flags, strict=True)]
+            stored = unpack("<I", raw[-8:-4])[0]
+            fingerprints.setdefault(stored, set()).add(
+                hashlib.sha256(container.data).digest()
+            )
             accepted += 1
         except (OSError, SaveError):
             errors += 1
@@ -74,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
         strict=True,
     ):
         print(f"{label} matches: {count}")
+    shared = sum(len(values) > 1 for values in fingerprints.values())
+    print(f"Stored checksums shared by distinct decoded inputs: {shared}")
     print(f"Unchanged inputs: {unchanged}")
     print(f"Errors: {errors}")
     print("Research diagnostics only; export is not authorized.")
