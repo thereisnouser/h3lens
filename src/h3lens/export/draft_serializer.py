@@ -1,8 +1,10 @@
 """Serialize draft DTOs for synthetic contract tests, not verified saves."""
 
 import json
+from collections.abc import Callable
 
 from h3lens.export.model import GameSnapshot, HeroSnapshot
+from h3lens.export.semantics import validate_hero_selection
 
 
 def _project_hero(hero: HeroSnapshot) -> dict[str, object]:
@@ -29,7 +31,9 @@ def _project_hero(hero: HeroSnapshot) -> dict[str, object]:
     }
 
 
-def serialize_draft(snapshot: GameSnapshot) -> str:
+def serialize_draft(
+    snapshot: GameSnapshot, *, validate_structure: Callable[[object], None]
+) -> str:
     """Return deterministic JSON without granting export authorization."""
     player = snapshot.player
     resources = player.resources
@@ -50,4 +54,6 @@ def serialize_draft(snapshot: GameSnapshot) -> str:
             "heroes": [_project_hero(hero) for hero in player.heroes],
         },
     }
+    validate_structure(payload)
+    validate_hero_selection(payload["player"]["heroes"], player.selected_hero_id)
     return json.dumps(payload, ensure_ascii=False, sort_keys=True, allow_nan=False)
