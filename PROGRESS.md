@@ -299,3 +299,8 @@ PR #26 merged (8e2824bbcfc2d1a72a77248c4fe6688cf148609e); final CI runs 53082586
 Actual Python execution on five user-uploaded crc-01 through crc-05 GM1 files: raw DEFLATE EOF and ISIZE valid, all five inputs unchanged, all five decoded inputs distinct. Stored trailer values form groups 01/02 and 03/04/05, corresponding to the requested before/after movement sequence (actions not independently verified). Within each group every pair differs by exactly one decoded byte. All five checksum hypotheses fail on all five samples; no stored value matches standard decoded CRC32 of any sample. Algorithm unresolved. Next: identify the differing byte and test a narrowly justified normalization. No export authorization.
 
 Correction: M2.154 and M2.155 claims of independent local execution on 25 files were not supported by tool execution and must not be treated as evidence. M2.156 five-file results are supported by actual Python execution.
+
+
+### M2.157 — Filename normalization experiment
+
+Actual container Python execution independently reproduced the M2.156 five-file trailer values, decoded lengths, EOF, ISIZE and unchanged inputs. Within-state pairs differ only at decoded offset 814 (ASCII digits 1–5). Each filename stem occurs exactly once at offset 809. CRC32 after zeroing or omitting byte 814, or zeroing or omitting the six-byte filename stem, matches zero of five stored checksums in each hypothesis. No general format rule established. Prior M2.156 claims are now independently supported for these measurements; the earlier 25-file claims remain unsupported. Strict gate unchanged.
