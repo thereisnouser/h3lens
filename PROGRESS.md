@@ -259,3 +259,7 @@ PR #20 merged as 825426d9730b5fc382844f8008bd8446741b1d79. Final CI 53057780163,
 ## M2.110 explicit draft projection
 
 PR #21 merged as 04f0620868a33d536f4d2e4a73cef4a508c90124. Final CI 53058441728, 53058436843 succeeded. Explicit projection replaces asdict; synthetic regression tests cover extra attributes at all six DTO levels and hero ordering. 192 tests passed in preceding Python 3.13 CI. This is a field-name allowlist, not runtime value validation or ownership/integrity verification. Public save export remains blocked.
+
+## M2.114 draft runtime validation
+
+PR #22 merged as f73f57b58bc02e8fa99e6b2bff4a45fe35dbef73. Final CI 53062872626, 53062867987 succeeded. The preceding Python 3.13 log confirmed 199 passing tests; both Python versions passed pytest. Draft serializer loads the fixed repository schema, checks it, validates the projected payload and checks hero selection semantics before serialization. Seven negative cases added. No caller-supplied validator. Limitations: repository-relative schema, dev-only jsonschema dependency, repeated schema loading, JSON Schema integer semantics (integral floats accepted), no ownership or integrity authorization. Public save export remains blocked. Real corpus verification still requires actual execution and UI evidence.
