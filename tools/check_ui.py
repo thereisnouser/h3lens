@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from hashlib import sha256
+from hashlib import file_digest
 from pathlib import Path
 
 from h3lens.parser.errors import SaveError
@@ -15,6 +15,11 @@ from h3lens.parser.ui_comparison import (
     compare_resources,
     compare_roster,
 )
+
+
+def _save_digest(path: Path) -> bytes:
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").digest()
 
 
 def _integers(values: object, size: int) -> bool:
@@ -80,8 +85,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         expected = json.loads(args.observations.read_text(encoding="utf-8"))
         validate_observations(expected)
-        before = sha256(args.save.read_bytes()).digest()
-        snapshot = decode_candidate_snapshot(read_research_container(args.save).data)
+        before = _save_digest(args.save)
+        try:
+            snapshot = decode_candidate_snapshot(read_research_container(args.save).data)
+        finally:
+            if _save_digest(args.save) != before:
+                raise ValueError("Input changed")
         observations = expected["heroes"]
         names = tuple(item["name"] for item in observations)
         if len(set(names)) != len(names):
@@ -111,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             flags.extend(compare_hero(matches[0], observed))
             flags.extend(compare_army_types(matches[0], tuple(item["army_types"])))
-        if sha256(args.save.read_bytes()).digest() != before:
+        if _save_digest(args.save) != before:
             raise ValueError("Input changed")
     except (OSError, SaveError, ValueError, KeyError, TypeError):
         print("Comparison failed; no candidate values exported.")
