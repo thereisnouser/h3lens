@@ -108,10 +108,19 @@ def test_changed_save(
     assert "Matches:" not in output
 
 
+@pytest.mark.parametrize(
+    ("movement", "matches", "mismatches", "skipped", "status"),
+    [(1068, 24, 0, 0, 0), (None, 23, 0, 1, 0), (0, 23, 1, 0, 1)],
+)
 def test_hero_success(
     inputs: list[str],
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
+    movement: int | None,
+    matches: int,
+    mismatches: int,
+    skipped: int,
+    status: int,
 ) -> None:
     path = Path(inputs[1])
     expected = json.loads(path.read_text(encoding="utf-8"))
@@ -121,7 +130,7 @@ def test_hero_success(
             "name": "Example Hero",
             "experience": 62,
             "mana": 10,
-            "movement": 1068,
+            "movement": movement,
             "max_movement": 1500,
             "primary_skills": [1, 2, 2, 1],
             "army_counts": [24, 0, 0, 0, 0, 0, 0],
@@ -152,8 +161,10 @@ def test_hero_success(
             CandidatePlayerHeroes(0, 69, (hero,)),
         ),
     )
-    assert ui.main(inputs) == 0
+    assert ui.main(inputs) == status
     output = capsys.readouterr().out
-    assert "Matches: 24" in output
+    assert f"Matches: {matches}" in output
+    assert f"Mismatches: {mismatches}" in output
+    assert f"Skipped: {skipped}" in output
     assert "Example Hero" not in output
     assert "Skeleton" not in output

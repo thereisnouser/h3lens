@@ -159,3 +159,24 @@ def test_ambiguous_selection(snapshot: CandidateSnapshot) -> None:
         hero_names=(hero.name, hero.name),
         selected_name=hero.name,
     ) == (True, True, False)
+
+
+@pytest.mark.parametrize(
+    ("value", "flag"),
+    [(None, None), (0, False), (1068, True), (1069, False)],
+)
+def test_partial_movement(
+    hero: CandidateHeroState,
+    observed: ObservedHero,
+    value: int | None,
+    flag: bool | None,
+) -> None:
+    assert compare_hero(hero, replace(observed, movement=value)) == (
+        True,
+        True,
+        True,
+        flag,
+        True,
+        True,
+        True,
+    )
