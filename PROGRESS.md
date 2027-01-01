@@ -267,3 +267,8 @@ PR #22 merged as f73f57b58bc02e8fa99e6b2bff4a45fe35dbef73. Final CI 53062872626,
 ## M2.118 user-executed real corpus check
 
 User supplied actual local tools/check_corpus.py output: Samples 28; Research containers 28; CRC matches 0; Candidate snapshots 28; Unchanged inputs 28; I/O errors 0. Research diagnostics only; export is not authorized. Evidence is user-reported terminal output, not independently executed by assistant. Exact local HEAD and sample manifest were not supplied. This supersedes unsupported assistant execution claims in M2.115–117. Successful candidate decoding does not establish field accuracy, ownership, visibility or integrity. Next: controlled UI comparison and integrity investigation.
+
+
+### M2.134 — UI comparison research runner
+
+PR #23 merged (e59631a7f4ce482619f7bd6b74a9cc2636eacc18). Final branch CI runs 53076183867 and 53076177596 succeeded. The earlier test run confirmed 228 passing tests on Python 3.12 and 3.13. Internal comparison covers resources, roster, selection, hero attributes and known army types. The runner validates observations, hashes the save before and after decoding, and reports aggregate flags only. Synthetic runner tests mock the decoder; real UI accuracy, strict container integrity and visibility remain unverified. Duplicate JSON keys and observation size limits remain open. No public export is authorized.
