@@ -59,3 +59,29 @@ def compare_hero(
         skills == expected.primary_skills,
         counts == expected.army_counts,
     )
+
+
+def compare_roster(
+    snapshot: CandidateSnapshot,
+    *,
+    player_index: int,
+    hero_names: tuple[str, ...],
+    selected_name: str | None,
+) -> tuple[bool, bool, bool]:
+    """Compare UI player, roster and selection without exposing candidate names."""
+    heroes = snapshot.heroes
+    names = tuple(sorted(hero.name for hero in heroes.heroes))
+    selected = tuple(
+        hero.name for hero in heroes.heroes if hero.hero_id == heroes.selected_hero
+    )
+    selection_matches = (
+        heroes.selected_hero is None
+        if selected_name is None
+        else selected == (selected_name,)
+    )
+    return (
+        snapshot.player.player_index == player_index
+        and heroes.player_index == player_index,
+        names == tuple(sorted(hero_names)),
+        selection_matches,
+    )
