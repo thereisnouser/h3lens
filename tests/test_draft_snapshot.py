@@ -5,7 +5,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from h3lens.export.draft_serializer import serialize_draft as _serialize_draft
+from h3lens.export.draft_serializer import serialize_draft
 from h3lens.export.model import (
     ArmyStackSnapshot,
     GameSnapshot,
@@ -17,12 +17,6 @@ from h3lens.export.model import (
 from h3lens.export.semantics import validate_hero_selection
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def serialize_draft(snapshot: GameSnapshot) -> str:
-    schema = json.loads((ROOT / "schemas/own-state-v1.schema.json").read_text())
-    validator = jsonschema.Draft202012Validator(schema)
-    return _serialize_draft(snapshot, validate_structure=validator.validate)
 
 
 @pytest.fixture
@@ -134,4 +128,23 @@ def test_invalid_gold(snapshot: GameSnapshot, gold: object) -> None:
 def test_invalid_selected_hero(snapshot: GameSnapshot) -> None:
     changed = replace(snapshot, player=replace(snapshot.player, selected_hero_id=77))
     with pytest.raises(ValueError, match="Selected hero is absent"):
+        serialize_draft(changed)
+
+
+def test_invalid_version(snapshot: GameSnapshot) -> None:
+    with pytest.raises(jsonschema.ValidationError):
+        serialize_draft(replace(snapshot, schema_version="2.0"))
+
+
+def test_invalid_army_length(snapshot: GameSnapshot) -> None:
+    hero = replace(snapshot.player.heroes[0], army=())
+    changed = replace(snapshot, player=replace(snapshot.player, heroes=(hero,)))
+    with pytest.raises(jsonschema.ValidationError):
+        serialize_draft(changed)
+
+
+def test_duplicate_heroes(snapshot: GameSnapshot) -> None:
+    hero = snapshot.player.heroes[0]
+    changed = replace(snapshot, player=replace(snapshot.player, heroes=(hero, hero)))
+    with pytest.raises(ValueError, match="Duplicate hero ID"):
         serialize_draft(changed)
