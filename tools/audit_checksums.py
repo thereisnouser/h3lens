@@ -8,7 +8,7 @@ from struct import unpack
 
 from h3lens.parser.container import DEFAULT_LIMIT
 from h3lens.parser.errors import SaveError
-from h3lens.parser.research_container import read_research_container
+from h3lens.parser.research_container import decode_research_container
 
 
 def checksum_flags(raw: bytes, decoded: bytes) -> tuple[bool, ...]:
@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
                 errors += 1
                 continue
             before = hashlib.sha256(raw).digest()
-            container = read_research_container(path)
+            container = decode_research_container(raw)
             with path.open("rb") as stream:
                 after = hashlib.file_digest(stream, "sha256").digest()
             if before != after:
