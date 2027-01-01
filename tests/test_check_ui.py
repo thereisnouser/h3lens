@@ -109,7 +109,9 @@ def test_changed_save(
 
 
 def test_hero_success(
-    inputs: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    inputs: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     path = Path(inputs[1])
     expected = json.loads(path.read_text(encoding="utf-8"))

@@ -32,7 +32,10 @@ def _integers(values: object, size: int) -> bool:
 
 def validate_observations(expected: object) -> None:
     if not isinstance(expected, dict) or set(expected) != {
-        "player_index", "resources", "selected_name", "heroes"
+        "player_index",
+        "resources",
+        "selected_name",
+        "heroes",
     }:
         raise ValueError("Invalid observation object")
     index = expected["player_index"]
@@ -46,8 +49,14 @@ def validate_observations(expected: object) -> None:
     names = set()
     for hero in heroes:
         if not isinstance(hero, dict) or set(hero) != {
-            "name", "experience", "mana", "movement", "max_movement",
-            "primary_skills", "army_counts", "army_types"
+            "name",
+            "experience",
+            "mana",
+            "movement",
+            "max_movement",
+            "primary_skills",
+            "army_counts",
+            "army_types",
         }:
             raise ValueError("Invalid hero object")
         name = hero["name"]
@@ -87,7 +96,9 @@ def main(argv: list[str] | None = None) -> int:
         validate_observations(expected)
         before = _save_digest(args.save)
         try:
-            snapshot = decode_candidate_snapshot(read_research_container(args.save).data)
+            snapshot = decode_candidate_snapshot(
+                read_research_container(args.save).data
+            )
         finally:
             if _save_digest(args.save) != before:
                 raise ValueError("Input changed")

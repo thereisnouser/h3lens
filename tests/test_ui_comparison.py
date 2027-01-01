@@ -22,7 +22,14 @@ def hero() -> CandidateHeroState:
         69,
         "Example Hero",
         CandidateHeroAttributes(
-            1500, 1068, 62, 10, 1, 2, 2, 1,
+            1500,
+            1068,
+            62,
+            10,
+            1,
+            2,
+            2,
+            1,
             (CandidateArmyStack(56, 24), None, None, None, None, None, None),
         ),
     )
@@ -30,7 +37,9 @@ def hero() -> CandidateHeroState:
 
 @pytest.fixture
 def observed() -> ObservedHero:
-    return ObservedHero("Example Hero", 62, 10, 1068, 1500, (1, 2, 2, 1), (24, 0, 0, 0, 0, 0, 0))
+    return ObservedHero(
+        "Example Hero", 62, 10, 1068, 1500, (1, 2, 2, 1), (24, 0, 0, 0, 0, 0, 0)
+    )
 
 
 def test_matching_hero(hero: CandidateHeroState, observed: ObservedHero) -> None:
@@ -50,7 +59,11 @@ def test_matching_hero(hero: CandidateHeroState, observed: ObservedHero) -> None
     ],
 )
 def test_hero_mismatch(
-    hero: CandidateHeroState, observed: ObservedHero, field: str, value: object, index: int
+    hero: CandidateHeroState,
+    observed: ObservedHero,
+    field: str,
+    value: object,
+    index: int,
 ) -> None:
     flags = compare_hero(hero, replace(observed, **{field: value}))
     assert flags == tuple(i != index for i in range(7))
@@ -72,7 +85,13 @@ def snapshot(hero: CandidateHeroState) -> CandidateSnapshot:
 def test_resources(snapshot: CandidateSnapshot) -> None:
     assert compare_resources(snapshot, (20, 10, 20, 10, 10, 10, 17500)) == (True,) * 7
     assert compare_resources(snapshot, (20, 10, 20, 10, 10, 10, 0)) == (
-        True, True, True, True, True, True, False,
+        True,
+        True,
+        True,
+        True,
+        True,
+        True,
+        False,
     )
 
 
@@ -97,15 +116,19 @@ def test_roster(
     selected: str | None,
     flags: tuple[bool, bool, bool],
 ) -> None:
-    assert compare_roster(
-        snapshot, player_index=index, hero_names=names, selected_name=selected
-    ) == flags
+    assert (
+        compare_roster(
+            snapshot, player_index=index, hero_names=names, selected_name=selected
+        )
+        == flags
+    )
 
 
 def test_army_types(hero: CandidateHeroState) -> None:
-    assert compare_army_types(hero, ("Skeleton", None, None, None, None, None, None)) == (
-        True,
-    ) * 7
+    assert (
+        compare_army_types(hero, ("Skeleton", None, None, None, None, None, None))
+        == (True,) * 7
+    )
 
 
 def test_unknown_army_type(hero: CandidateHeroState) -> None:
@@ -119,7 +142,8 @@ def test_unknown_army_type(hero: CandidateHeroState) -> None:
 
 def test_wrong_army_type(hero: CandidateHeroState) -> None:
     assert compare_army_types(hero, ("Wight", None, None, None, None, None, None)) == (
-        False, *([True] * 6)
+        False,
+        *([True] * 6),
     )
 
 

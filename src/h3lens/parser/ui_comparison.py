@@ -37,9 +37,7 @@ class ObservedHero:
     army_counts: tuple[int, ...]
 
 
-def compare_hero(
-    hero: CandidateHeroState, expected: ObservedHero
-) -> tuple[bool, ...]:
+def compare_hero(hero: CandidateHeroState, expected: ObservedHero) -> tuple[bool, ...]:
     """Compare observed fields without returning candidate values."""
     if len(expected.army_counts) != 7:
         raise ValueError("Expected seven army slots")
