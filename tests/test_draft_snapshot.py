@@ -115,3 +115,36 @@ def test_projection_preserves_hero_order(snapshot: GameSnapshot) -> None:
     changed = replace(snapshot, player=replace(snapshot.player, heroes=(second, hero)))
     payload = json.loads(serialize_draft(changed))
     assert [item["id"] for item in payload["player"]["heroes"]] == [77, 69]
+
+
+@pytest.mark.parametrize("gold", [-1, True, "100"])
+def test_invalid_gold(snapshot: GameSnapshot, gold: object) -> None:
+    resources = replace(snapshot.player.resources, gold=gold)
+    changed = replace(snapshot, player=replace(snapshot.player, resources=resources))
+    with pytest.raises(jsonschema.ValidationError):
+        serialize_draft(changed)
+
+
+def test_invalid_selected_hero(snapshot: GameSnapshot) -> None:
+    changed = replace(snapshot, player=replace(snapshot.player, selected_hero_id=77))
+    with pytest.raises(ValueError, match="Selected hero is absent"):
+        serialize_draft(changed)
+
+
+def test_invalid_version(snapshot: GameSnapshot) -> None:
+    with pytest.raises(jsonschema.ValidationError):
+        serialize_draft(replace(snapshot, schema_version="2.0"))
+
+
+def test_invalid_army_length(snapshot: GameSnapshot) -> None:
+    hero = replace(snapshot.player.heroes[0], army=())
+    changed = replace(snapshot, player=replace(snapshot.player, heroes=(hero,)))
+    with pytest.raises(jsonschema.ValidationError):
+        serialize_draft(changed)
+
+
+def test_duplicate_heroes(snapshot: GameSnapshot) -> None:
+    hero = snapshot.player.heroes[0]
+    changed = replace(snapshot, player=replace(snapshot.player, heroes=(hero, hero)))
+    with pytest.raises(ValueError, match="Duplicate hero ID"):
+        serialize_draft(changed)
