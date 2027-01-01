@@ -23,6 +23,15 @@ def read_research_container(
         raise ValueError("Invalid size limit")
     with path.open("rb") as stream:
         compressed = stream.read(limit + 1)
+    return decode_research_container(compressed, limit=limit)
+
+
+def decode_research_container(
+    compressed: bytes, *, limit: int = DEFAULT_LIMIT
+) -> ResearchContainer:
+    """Decode a single immutable research input."""
+    if not 0 < limit <= DEFAULT_LIMIT:
+        raise ValueError("Invalid size limit")
     if len(compressed) > limit:
         raise SizeLimitError("Compressed input exceeds limit")
     if not compressed.startswith(OBSERVED_HEADER):
