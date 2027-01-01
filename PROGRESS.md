@@ -287,3 +287,8 @@ User supplied terminal output for tools/check_ui.py on main: roster-first.GM1 wi
 ### M2.149 — Expanded research creature catalog
 
 PR #25 merged (f3dd5d872d293f9c9e787868509a3b6b0827e7d3). CI runs 53082154887 and 53082151377 succeeded; 257 tests passed on Python 3.12 and 3.13. Catalog research-2 contains 189 unique reference mappings from h3sed (118 base, 71 HotA); MIT notice and source blob hashes retained in docs/H3SED_LICENSE.md. Lookup itself does not enforce format version; intended scope is 44.11 only. Reference mappings are not individually UI-verified. Integrity and visibility gates remain open; no public export authorization.
+
+
+### M2.154 — Research checksum audit
+
+PR #26 merged (8e2824bbcfc2d1a72a77248c4fe6688cf148609e); final CI runs 53082586759, 53082580964 succeeded. Audit uses immutable input bytes. Independent local Python reproduction (not the repository CLI) on 25 available GM1/GM2 files: 25 accepted and unchanged, zero matches for all five checksum hypotheses, five stored checksum groups shared by distinct decoded inputs. The user's 28-file corpus has not been rerun with this audit. Integrity algorithm unresolved; strict integrity and visibility gates unchanged.
