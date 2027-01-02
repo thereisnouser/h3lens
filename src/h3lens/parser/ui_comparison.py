@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from h3lens.catalog.creatures import candidate_creature_name
 from h3lens.parser.hero_state import CandidateHeroState
 from h3lens.parser.snapshot import CandidateSnapshot
+from h3lens.parser.town_state import CandidateTown
 
 
 def compare_resources(
@@ -103,4 +104,43 @@ def compare_army_types(
         if stack is None
         else name is not None and candidate_creature_name(stack.creature_id) == name
         for stack, name in zip(hero.attributes.army, expected, strict=True)
+    )
+
+
+# UI labels for the six observed Rampart construction bits.
+TOWN_BUILDINGS = {
+    "Blacksmith": 0,
+    "Town Hall": 11,
+    "City Hall": 12,
+    "Mage Guild Level 1": 48,
+    "Tavern": 53,
+    "Marketplace": 62,
+}
+
+
+def compare_town(
+    town: CandidateTown,
+    counts: tuple[int, ...],
+    types: tuple[str | None, ...],
+    recruitment: tuple[int, ...],
+    buildings: dict[str, bool],
+) -> tuple[bool | None, ...]:
+    """Compare candidate fields; building observations are Rampart-only."""
+    actual_counts = tuple(0 if s is None else s.count for s in town.garrison)
+    type_flags = tuple(
+        name is None
+        if stack is None
+        else name is not None and candidate_creature_name(stack.creature_id) == name
+        for stack, name in zip(town.garrison, types, strict=True)
+    )
+    return (
+        actual_counts == counts,
+        *type_flags,
+        town.recruitment == recruitment,
+        *(
+            (bit in town.building_bits) == buildings[label]
+            if label in buildings
+            else None
+            for label, bit in TOWN_BUILDINGS.items()
+        ),
     )
