@@ -179,9 +179,7 @@ def main(argv: list[str] | None = None) -> int:
         if "heroes" in expected:
             observations = expected["heroes"]
             names = tuple(item["name"] for item in observations)
-            flags.extend(
-                compare_resources(snapshot, tuple(expected["resources"]))
-            )
+            flags.extend(compare_resources(snapshot, tuple(expected["resources"])))
             flags.extend(
                 compare_roster(
                     snapshot,
@@ -191,7 +189,9 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
             for item in observations:
-                matches = tuple(h for h in snapshot.heroes.heroes if h.name == item["name"])
+                matches = tuple(
+                    h for h in snapshot.heroes.heroes if h.name == item["name"]
+                )
                 if len(matches) != 1:
                     flags.extend((False,) * 14)
                     continue
