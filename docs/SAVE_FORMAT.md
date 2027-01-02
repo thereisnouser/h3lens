@@ -66,7 +66,7 @@ See `parser/hero_locator.py`, `parser/hero_decoder.py` and `parser/hero_name.py`
 
 ## Town records
 
-The experimental town locator searches for eight zero bytes followed by the requested town ID and player index. It checks candidate name bounds, ASCII encoding, prefix markers and garrison sentinel/count consistency, rejecting ambiguity.
+The experimental town locator searches for either eight zero bytes or `01 10 00 00 00 00 00 04`, followed by the requested town ID and player index. The marker at record +16 accepts `ff ff` or `1b 1e`; its meaning is unknown. It checks candidate name bounds, ASCII encoding, prefix markers and garrison sentinel/count consistency, rejecting ambiguity.
 
 | Offset relative to town name | Candidate field |
 | --- | --- |
@@ -78,7 +78,7 @@ The experimental town locator searches for eight zero bytes followed by the requ
 | −2 | Name length (uint16) |
 | 0 | Name (ASCII, 1–64 bytes in current locator) |
 
-Recruitment experiments suggest two uint16 pool counts immediately after the name. Construction changes at name+97 and name+105 (both 128 to 129 in one historical Blacksmith comparison) suggest building flags, but their encoding, faction mapping and extent are not established. These fields are not part of the current decoder.
+Recruitment experiments suggest two uint16 pool counts immediately after the name. Construction changes at name+97 and name+105 (both 128 to 129 in one historical Blacksmith comparison) suggest building flags, but their encoding, faction mapping and extent are not established. These fields are not part of the current decoder. A repeated local check of `town-01/02/03.GM1` found name offset 171933 in all three, the first two little-endian uint16 values after the name changing from 14/8 to 11/4 after recruitment, and the remaining twelve uint16 values in that 28-byte window all zero. The bytes at name+97 and +105 changed from 0x80 to 0x81 after construction. Input hashes were unchanged. This does not establish the full pool layout or building mapping.
 
 Historical trial cases (reproduce before marking these layouts verified):
 
