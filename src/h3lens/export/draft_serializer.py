@@ -1,12 +1,27 @@
 """Serialize draft DTOs for synthetic contract tests, not verified saves."""
 
 import json
+from functools import cache
 from importlib.resources import files
 
 import jsonschema
+from jsonschema.protocols import Validator
 
 from h3lens.export.model import GameSnapshot, HeroSnapshot
 from h3lens.export.semantics import validate_hero_selection
+
+
+@cache
+def _draft_validator() -> Validator:
+    schema_path = files("h3lens.export").joinpath("own-state-v1.schema.json")
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    base = jsonschema.Draft202012Validator
+    base.check_schema(schema)
+    checker = base.TYPE_CHECKER.redefine(
+        "integer", lambda _, instance: type(instance) is int
+    )
+    validator_cls = jsonschema.validators.extend(base, type_checker=checker)
+    return validator_cls(schema)
 
 
 def _project_hero(hero: HeroSnapshot) -> dict[str, object]:
@@ -54,9 +69,6 @@ def serialize_draft(snapshot: GameSnapshot) -> str:
             "heroes": [_project_hero(hero) for hero in player.heroes],
         },
     }
-    schema_path = files("h3lens.export").joinpath("own-state-v1.schema.json")
-    schema = json.loads(schema_path.read_text(encoding="utf-8"))
-    jsonschema.Draft202012Validator.check_schema(schema)
-    jsonschema.Draft202012Validator(schema).validate(payload)
+    _draft_validator().validate(payload)
     validate_hero_selection(payload["player"]["heroes"], player.selected_hero_id)
     return json.dumps(payload, ensure_ascii=False, sort_keys=True, allow_nan=False)

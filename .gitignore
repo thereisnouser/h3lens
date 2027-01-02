@@ -14,12 +14,11 @@ build/
 /local/
 /snapshots/
 /research-data/
-*.gm[1-8]
-*.GM[1-8]
-*.cgm
-*.CGM
-*.h3svx
-*.H3SVX
+*.[gG][mM][1-8]
+*.[cC][gG][mM]
+*.[hH]3[sS][vV][xX]
+*.[hH]3[mM]
 *.raw.json
 snapshot*.json
 .env
+.env.*

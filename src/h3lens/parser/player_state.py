@@ -29,11 +29,17 @@ def select_candidate_player_slot(data: bytes) -> tuple[int, bytes]:
     return index, slot
 
 
-def decode_candidate_player_state(data: bytes) -> CandidatePlayerState:
-    """Compose research candidates; never use as an authorization boundary."""
-    index, slot = select_candidate_player_slot(data)
+def decode_player_slot(index: int, slot: bytes) -> CandidatePlayerState:
+    """Decode resources from an already selected candidate slot."""
+    if len(slot) != SLOT_SIZE:
+        raise DecodeError("Invalid player slot size")
     offset = RESOURCE_OFFSET
     return CandidatePlayerState(
         player_index=index,
         resources=decode_resources(slot[offset : offset + RESOURCE_BLOCK_SIZE]),
     )
+
+
+def decode_candidate_player_state(data: bytes) -> CandidatePlayerState:
+    """Compose research candidates; never use as an authorization boundary."""
+    return decode_player_slot(*select_candidate_player_slot(data))

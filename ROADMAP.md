@@ -9,7 +9,7 @@ The research decoder and draft JSON contract work independently. Public export i
 - [x] Bounded container inspection and binary reader.
 - [x] Candidate player resources, hero roster, names, numeric attributes and armies.
 - [x] Candidate town record locator.
-- [x] Draft own-state schema, serializer and synthetic validation.
+- [x] Draft own-state schema, serializer and synthetic validation, including exact integer types.
 - [x] Aggregate corpus, checksum and UI comparison tools.
 
 Validation baseline (2027-01-02): 294 synthetic tests passed on the cleanup revision; the user-reported corpus contained 31/31 successful candidate snapshots, 31 unchanged inputs and 0 CRC matches. Two reported UI comparisons yielded 72 matches, 0 mismatches and 4 skips. The exact corpus revision and file manifest were not recorded, so these results are not comprehensive or independently reproducible. See [verification](docs/VERIFICATION.md).
@@ -30,7 +30,7 @@ Validation baseline (2027-01-02): 294 synthetic tests passed on the cleanup revi
 ## 3. First release
 
 - [ ] Extend the draft JSON contract to verified own towns and accessible map/object data.
-- [ ] Implement verified snapshot construction and a local export CLI; validate schema and semantic invariants (including exact integer types, which JSON Schema alone does not enforce).
+- [ ] Implement verified snapshot construction and a local export CLI; validate schema and semantic invariants.
 - [ ] Run end-to-end regression on authorized target-version saves and controlled UI observations; include Windows installation and execution.
 - [ ] Document supported fields, limitations and errors, then tag the first release.
 

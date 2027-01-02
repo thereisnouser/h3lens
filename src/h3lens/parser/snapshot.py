@@ -1,8 +1,11 @@
 from dataclasses import dataclass
 
-from .errors import DecodeError
-from .hero_state import CandidatePlayerHeroes, decode_candidate_player_heroes
-from .player_state import CandidatePlayerState, decode_candidate_player_state
+from .hero_state import CandidatePlayerHeroes, decode_hero_slot
+from .player_state import (
+    CandidatePlayerState,
+    decode_player_slot,
+    select_candidate_player_slot,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -13,8 +16,8 @@ class CandidateSnapshot:
 
 def decode_candidate_snapshot(data: bytes) -> CandidateSnapshot:
     """Compose internal candidates without granting export authorization."""
-    player = decode_candidate_player_state(data)
-    heroes = decode_candidate_player_heroes(data)
-    if player.player_index != heroes.player_index:
-        raise DecodeError("Candidate player indices disagree")
-    return CandidateSnapshot(player, heroes)
+    index, slot = select_candidate_player_slot(data)
+    return CandidateSnapshot(
+        decode_player_slot(index, slot),
+        decode_hero_slot(data, index, slot),
+    )

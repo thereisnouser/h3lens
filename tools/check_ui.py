@@ -5,7 +5,6 @@ import json
 from hashlib import file_digest
 from pathlib import Path
 
-from h3lens.parser.errors import SaveError
 from h3lens.parser.research_container import read_research_container
 from h3lens.parser.snapshot import decode_candidate_snapshot
 from h3lens.parser.ui_comparison import (
@@ -15,6 +14,25 @@ from h3lens.parser.ui_comparison import (
     compare_resources,
     compare_roster,
 )
+
+OBSERVATION_LIMIT = 64 * 1024
+
+
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate observation key")
+        result[key] = value
+    return result
+
+
+def read_observations(path: Path) -> object:
+    with path.open("rb") as stream:
+        data = stream.read(OBSERVATION_LIMIT + 1)
+    if len(data) > OBSERVATION_LIMIT:
+        raise ValueError("Observation file exceeds size limit")
+    return json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object)
 
 
 def _save_digest(path: Path) -> bytes:
@@ -75,11 +93,11 @@ def validate_observations(expected: object) -> None:
         types = hero["army_types"]
         if not isinstance(types, list) or len(types) != 7:
             raise ValueError("Invalid army types")
-        for name, count in zip(types, hero["army_counts"], strict=True):
+        for creature_name, count in zip(types, hero["army_counts"], strict=True):
             if count == 0:
-                if name is not None:
+                if creature_name is not None:
                     raise ValueError("Invalid empty slot")
-            elif not isinstance(name, str) or not name.strip():
+            elif not isinstance(creature_name, str) or not creature_name.strip():
                 raise ValueError("Invalid occupied slot")
     selected = expected["selected_name"]
     if selected is not None and (
@@ -94,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("observations", type=Path)
     args = parser.parse_args(argv)
     try:
-        expected = json.loads(args.observations.read_text(encoding="utf-8"))
+        expected = read_observations(args.observations)
         validate_observations(expected)
         before = _save_digest(args.save)
         try:
@@ -106,8 +124,6 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("Input changed")
         observations = expected["heroes"]
         names = tuple(item["name"] for item in observations)
-        if len(set(names)) != len(names):
-            raise ValueError("Ambiguous observations")
         flags: list[bool | None] = list(
             compare_resources(snapshot, tuple(expected["resources"]))
         )
@@ -137,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
             flags.extend(compare_army_types(matches[0], tuple(item["army_types"])))
         if _save_digest(args.save) != before:
             raise ValueError("Input changed")
-    except (OSError, SaveError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
         print("Comparison failed; no candidate values exported.")
         return 1
     matched = flags.count(True)

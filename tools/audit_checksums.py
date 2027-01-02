@@ -6,15 +6,15 @@ import zlib
 from pathlib import Path
 from struct import unpack
 
-from h3lens.parser.container import DEFAULT_LIMIT
+from h3lens.parser.container import DEFAULT_LIMIT, read_compressed_input
 from h3lens.parser.errors import SaveError
-from h3lens.parser.research_container import decode_research_container
+from h3lens.parser.research_container import OBSERVED_HEADER, decode_research_container
 
 
 def checksum_flags(raw: bytes, decoded: bytes) -> tuple[bool, ...]:
     """Compare trailer checksum against a fixed set of hypotheses."""
     stored = unpack("<I", raw[-8:-4])[0]
-    payload = raw[10:-8]
+    payload = raw[len(OBSERVED_HEADER) : -8]
     crc = zlib.crc32(decoded)
     return (
         stored == crc,
@@ -43,11 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     accepted = unchanged = errors = 0
     for path in paths:
         try:
-            with path.open("rb") as stream:
-                raw = stream.read(DEFAULT_LIMIT + 1)
-            if len(raw) > DEFAULT_LIMIT:
-                errors += 1
-                continue
+            raw = read_compressed_input(path, DEFAULT_LIMIT)
             before = hashlib.sha256(raw).digest()
             container = decode_research_container(raw)
             with path.open("rb") as stream:
