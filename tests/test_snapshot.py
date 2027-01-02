@@ -84,9 +84,54 @@ def test_selects_one_candidate_slot(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(snapshot, "select_candidate_player_slot", counted_select)
     result = decode_candidate_snapshot(fixture(5))
     assert result.player.player_index == result.heroes.player_index == 5
+    assert result.towns.player_index == 5
+    assert result.towns.towns == ()
     assert calls == 1
 
 
 def test_decoder_error_propagates() -> None:
     with pytest.raises(DecodeError):
         decode_candidate_snapshot(b"")
+
+
+def town_record(town_id: int, owner: int, count: int) -> bytes:
+    data = bytearray(84)
+    data[8:10] = bytes([town_id, owner])
+    data[16:18] = b"\xff\xff"
+    pack_into("<7I", data, 18, 16, *([0xFFFFFFFF] * 6))
+    pack_into("<I", data, 46, count)
+    pack_into("<H", data, 78, 4)
+    data[80:] = b"Town"
+    return bytes(data)
+
+
+def town_fixture(index: int, other_count: int = 9) -> bytes:
+    data = bytearray(fixture(index))
+    start = len(PREFIX) + 1 + len(SUFFIX) + 3 + len(ARRAY_PREFIX)
+    for owner, town_id in ((0, 2), (5, 3)):
+        slot = start + owner * 149
+        data[slot + 22] = 1
+        data[slot + 24] = town_id
+    return bytes(data) + town_record(2, 0, 4) + town_record(3, 5, other_count)
+
+
+@pytest.mark.parametrize("index,town_id,count", [(0, 2, 4), (5, 3, 9)])
+def test_snapshot_towns(index: int, town_id: int, count: int) -> None:
+    result = decode_candidate_snapshot(town_fixture(index))
+    assert result.towns.player_index == index
+    assert len(result.towns.towns) == 1
+    town = result.towns.towns[0]
+    assert town.town_id == town_id
+    assert town.name == "Town"
+    assert town.garrison[0].count == count
+
+
+def test_other_town_isolation() -> None:
+    assert decode_candidate_snapshot(town_fixture(0)) == decode_candidate_snapshot(
+        town_fixture(0, other_count=99)
+    )
+
+
+def test_missing_town_rejected() -> None:
+    with pytest.raises(DecodeError):
+        decode_candidate_snapshot(town_fixture(5)[:-84])

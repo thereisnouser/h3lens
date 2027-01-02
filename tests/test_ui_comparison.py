@@ -7,6 +7,7 @@ from h3lens.parser.hero_state import CandidateHeroState, CandidatePlayerHeroes
 from h3lens.parser.player_state import CandidatePlayerState
 from h3lens.parser.resources import Resources
 from h3lens.parser.snapshot import CandidateSnapshot
+from h3lens.parser.town_state import CandidatePlayerTowns
 from h3lens.parser.ui_comparison import (
     ObservedHero,
     compare_army_types,
@@ -79,6 +80,7 @@ def snapshot(hero: CandidateHeroState) -> CandidateSnapshot:
     return CandidateSnapshot(
         CandidatePlayerState(0, Resources(20, 10, 20, 10, 10, 10, 17500)),
         CandidatePlayerHeroes(0, hero.hero_id, (hero,)),
+        CandidatePlayerTowns(0, ()),
     )
 
 
