@@ -20,9 +20,9 @@ def slot(ids: bytes = b"") -> bytes:
     return bytes(data)
 
 
-def record(town_id: int, owner: int, count: int = 4) -> bytes:
+def record(town_id: int, owner: int, count: int = 4, mask: int = 1) -> bytes:
     name = b"Town"
-    data = bytearray(80 + len(name) + 28)
+    data = bytearray(80 + len(name) + 99)
     data[8:10] = bytes([town_id, owner])
     data[16:18] = b"\xff\xff"
     pack_into("<7I", data, 18, 16, *([0xFFFFFFFF] * 6))
@@ -30,6 +30,7 @@ def record(town_id: int, owner: int, count: int = 4) -> bytes:
     pack_into("<H", data, 78, len(name))
     data[80 : 80 + len(name)] = name
     pack_into("<H", data, 80 + len(name), 14)
+    pack_into("<Q", data, 80 + len(name) + 91, mask)
     return bytes(data)
 
 
@@ -42,6 +43,7 @@ def test_composition() -> None:
     assert state.player_index == 0
     assert tuple(t.town_id for t in state.towns) == (2, 3)
     assert state.towns[0].name == "Town"
+    assert state.towns[0].building_bits == (0,)
     assert state.towns[0].recruitment == (14, 0, 0, 0, 0, 0, 0)
     assert state.towns[0].garrison == (CandidateTownStack(16, 4),) + (None,) * 6
 
@@ -58,7 +60,7 @@ def test_other_owner_rejected() -> None:
 def test_other_town_mutation() -> None:
     data = fixture(b"\x02") + record(2, 0)
     assert decode_candidate_player_towns(data + record(3, 1, 4)) == (
-        decode_candidate_player_towns(data + record(3, 1, 99))
+        decode_candidate_player_towns(data + record(3, 1, 99, 1 << 53))
     )
 
 

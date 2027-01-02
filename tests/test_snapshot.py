@@ -94,8 +94,10 @@ def test_decoder_error_propagates() -> None:
         decode_candidate_snapshot(b"")
 
 
-def town_record(town_id: int, owner: int, count: int, stock: int = 14) -> bytes:
-    data = bytearray(112)
+def town_record(
+    town_id: int, owner: int, count: int, stock: int = 14, mask: int = 1
+) -> bytes:
+    data = bytearray(183)
     data[8:10] = bytes([town_id, owner])
     data[16:18] = b"\xff\xff"
     pack_into("<7I", data, 18, 16, *([0xFFFFFFFF] * 6))
@@ -103,6 +105,7 @@ def town_record(town_id: int, owner: int, count: int, stock: int = 14) -> bytes:
     pack_into("<H", data, 78, 4)
     data[80:84] = b"Town"
     pack_into("<H", data, 84, stock)
+    pack_into("<Q", data, 175, mask)
     return bytes(data)
 
 
@@ -126,6 +129,7 @@ def test_snapshot_towns(index: int, town_id: int, count: int) -> None:
     town = result.towns.towns[0]
     assert town.town_id == town_id
     assert town.name == "Town"
+    assert town.building_bits == (0,)
     assert town.garrison[0].count == count
     assert town.recruitment == (14, 0, 0, 0, 0, 0, 0)
 
@@ -138,24 +142,37 @@ def test_other_town_isolation() -> None:
 
 def test_missing_town_rejected() -> None:
     with pytest.raises(DecodeError):
-        decode_candidate_snapshot(town_fixture(5)[:-112])
+        decode_candidate_snapshot(town_fixture(5)[:-183])
 
 
 def test_ambiguous_recruitment_rejected() -> None:
     data = bytearray(town_fixture(5))
-    pack_into("<H", data, len(data) - 14, 1)
+    pack_into("<H", data, len(data) - 85, 1)
     with pytest.raises(DecodeError, match="Ambiguous candidate recruitment"):
         decode_candidate_snapshot(bytes(data))
 
 
 def test_truncated_recruitment_rejected() -> None:
     with pytest.raises(DecodeError, match="Truncated candidate recruitment"):
-        decode_candidate_snapshot(town_fixture(5)[:-1])
+        decode_candidate_snapshot(town_fixture(5)[:-72])
 
 
 def test_mixed_recruitment_snapshot() -> None:
     data = bytearray(town_fixture(5))
     values = (0, 8, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0)
-    pack_into("<14H", data, len(data) - 28, *values)
+    pack_into("<14H", data, len(data) - 99, *values)
     result = decode_candidate_snapshot(bytes(data))
     assert result.towns.towns[0].recruitment == (13, 8, 0, 0, 0, 0, 0)
+
+
+def test_truncated_buildings_rejected() -> None:
+    with pytest.raises(DecodeError, match="Truncated candidate building mask"):
+        decode_candidate_snapshot(town_fixture(5)[:-1])
+
+
+def test_other_building_isolation() -> None:
+    data = bytearray(town_fixture(0))
+    pack_into("<Q", data, len(data) - 8, 1 << 53)
+    assert decode_candidate_snapshot(bytes(data)) == decode_candidate_snapshot(
+        town_fixture(0)
+    )
