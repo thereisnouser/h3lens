@@ -18,7 +18,10 @@ def locate_candidate_town(data: bytes, town_id: int, player_index: int) -> int:
         name = start + NAME_OFFSET
         if name > len(data):
             continue
-        if data[start + 10] not in (0, 1) or data[start + 16 : start + 18] != b"\xff\xff":
+        if (
+            data[start + 10] not in (0, 1)
+            or data[start + 16 : start + 18] != b"\xff\xff"
+        ):
             continue
         length = unpack_from("<H", data, name - 2)[0]
         if not 1 <= length <= MAX_NAME_LENGTH or name + length > len(data):
