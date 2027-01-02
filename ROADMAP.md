@@ -1,26 +1,39 @@
 # Roadmap
 
-## 1. Own-player state
+Target: a local, read-only JSON exporter for player-accessible state in unprotected HotA 1.8.1 single-player scenario saves.
+
+## Current status
+
+The research decoder and draft JSON contract work independently. Public export is blocked: the HotA checksum contract, ownership and visibility have not been established.
 
 - [x] Bounded container inspection and binary reader.
-- [x] Experimental player resources, hero roster, attributes and armies.
-- [x] Experimental town locator.
-- [ ] Town state, buildings and recruitment validated against controlled observations.
-- [ ] Establish container integrity, active-player and ownership semantics.
+- [x] Candidate player resources, hero roster, names, numeric attributes and armies.
+- [x] Candidate town record locator.
+- [x] Draft own-state schema, serializer and synthetic validation.
+- [x] Aggregate corpus, checksum and UI comparison tools.
 
-## 2. Visible map
+Validation baseline (2027-01-02): 294 synthetic tests passed on the cleanup revision; the user-reported corpus contained 31/31 successful candidate snapshots, 31 unchanged inputs and 0 CRC matches. Two reported UI comparisons yielded 72 matches, 0 mismatches and 4 skips. The exact corpus revision and file manifest were not recorded, so these results are not comprehensive or independently reproducible. See [verification](docs/VERIFICATION.md).
 
-- [ ] Establish exploration and visibility mask boundaries, orientation and player/layer bits.
-- [ ] Identify which objects and attributes are accessible to the player.
-- [ ] Prove that changes to hidden state cannot affect the exported snapshot.
+## 1. Own-player state
+
+- [ ] **Next:** review [PR #30](https://github.com/thereisnouser/h3lens/pull/30), test candidate town ID/owner linkage, names and garrisons against single-town, multi-town and capture scenarios, then integrate town composition into the candidate snapshot. If real saves are unavailable, continue synthetic validation and record the real-save check as pending.
+- [ ] Establish recruitment pools and building mask semantics using controlled construction and recruitment; extend UI comparisons to towns.
+- [ ] Complete own-state fields required for the first release, with independent ownership and creature mapping checks (including sparse player slots and turn selection).
+- [ ] Resolve the container checksum contract. This is a release blocker; do not repeat disproven hypotheses without new evidence.
+
+## 2. Accessible map and objects
+
+- [ ] Verify map dimensions, coordinate system, exploration/visibility mask boundaries, orientation and player/layer bits.
+- [ ] Locate terrain and objects and establish which attributes are actually visible to the player, including other heroes and towns when the UI reveals them.
+- [ ] Test that changes outside the player's accessible state cannot alter the export, including metadata.
 
 ## 3. First release
 
-- [x] Draft own-state schema and synthetic serialization tests.
-- [ ] Verified snapshot construction and local JSON export CLI.
-- [ ] End-to-end checks on authorized HotA 1.8.1 single-player saves.
-- [ ] Document supported fields, limitations and error behavior.
+- [ ] Extend the draft JSON contract to verified own towns and accessible map/object data.
+- [ ] Implement verified snapshot construction and a local export CLI; validate schema and semantic invariants (including exact integer types, which JSON Schema alone does not enforce).
+- [ ] Run end-to-end regression on authorized target-version saves and controlled UI observations; include Windows installation and execution.
+- [ ] Document supported fields, limitations and errors, then tag the first release.
 
-Integrity, ownership and visibility are release requirements, not optional features. See [verification](docs/VERIFICATION.md).
+Integrity, ownership and visibility are mandatory release gates. Development can proceed on synthetic tests and research candidates while real-save evidence is missing; candidate success is not a release criterion.
 
-Later: additional game versions, campaign and multiplayer support subject to verification, and an optional interface. No game automation or save editing.
+Later: other versions, campaign and multiplayer support subject to separate verification, and an optional interface. No save editing or game automation.

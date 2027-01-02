@@ -1,4 +1,4 @@
-include CONTRIBUTING.md PROGRESS.md PROJECT_STANDARD.md ROADMAP.md uv.lock
+include CONTRIBUTING.md ROADMAP.md uv.lock
 recursive-include docs *.md
 recursive-include tools *.py
 recursive-include tests/fixtures *.json

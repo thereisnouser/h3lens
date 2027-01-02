@@ -168,3 +168,8 @@ def test_hero_success(
     assert f"Skipped: {skipped}" in output
     assert "Example Hero" not in output
     assert "Skeleton" not in output
+
+
+def test_documented_observation_example() -> None:
+    path = Path(__file__).resolve().parent / "fixtures/ui-observation.synthetic.json"
+    ui.validate_observations(json.loads(path.read_text(encoding="utf-8")))

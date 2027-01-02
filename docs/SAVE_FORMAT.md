@@ -18,6 +18,8 @@ The strict reader uses standard gzip validation. The separate research reader ch
 
 The latest user-reported corpus run yielded 31 research containers and zero standard CRC matches. Controlled same-state resaves can have different decoded bytes but identical stored checksums. The checksum algorithm and coverage are unresolved; neither DEFLATE termination nor ISIZE alone proves integrity.
 
+The five-file controlled checksum series rejected standard CRC32 of decoded bytes, CRC32 of the compressed payload, Adler32 of decoded bytes, inverted CRC32 and seeded CRC32. Filename normalization (zeroing or omitting the differing filename byte or stem) and standard CRC32 of every nonempty decoded prefix also failed. Treat these as negative evidence on the tested series, not an exhaustive search. Do not repeat the same hypotheses without new evidence.
+
 See `parser/container.py`, `parser/research_container.py` and `tools/audit_checksums.py`.
 
 ## Player records
@@ -76,9 +78,17 @@ The experimental town locator searches for eight zero bytes followed by the requ
 | −2 | Name length (uint16) |
 | 0 | Name (ASCII, 1–64 bytes in current locator) |
 
-Recruitment experiments suggest two uint16 pool counts immediately after the name. Construction changes also suggest building flags, but their encoding, faction mapping and extent are not established. These fields are not part of the current decoder.
+Recruitment experiments suggest two uint16 pool counts immediately after the name. Construction changes at name+97 and name+105 (both 128 to 129 in one historical Blacksmith comparison) suggest building flags, but their encoding, faction mapping and extent are not established. These fields are not part of the current decoder.
 
-A town capture is useful for comparing roster changes, stable town IDs and changing owner markers. The town locator is synthetic-tested; real-save linkage, full boundaries and generalized ownership still require confirmation.
+Historical trial cases (reproduce before marking these layouts verified):
+
+| Trial | Expected observation or candidate value |
+| --- | --- |
+| `town-01/02/03.GM1` | One town, candidate ID 1. Build Blacksmith, then recruit 3 and 4 units from the first two pools (14/8 to 11/4); candidate garrison IDs 16/14 with counts 4/3. |
+| `town-two.GM1` | Two towns, candidate IDs 2 and 3. |
+| `town-capture-before/after.GM1` | Candidate roster [2,3] to [2,3,4]; captured town ID stays 4, owner FF to 0. The byte at name−5 changes, so it is not a stable ID. |
+
+These are historical hypotheses from controlled samples, not a substitute for independently repeated observations. The town locator is synthetic-tested; real-save linkage, full boundaries and generalized ownership still require confirmation.
 
 See `parser/town_locator.py`.
 
@@ -86,7 +96,7 @@ See `parser/town_locator.py`.
 
 A candidate map region has two bytes per tile and a size-dependent row stride. Movement comparisons on Small, Medium and Large maps suggest changes in a player-specific first-byte bit plane. No-action resaves provide a useful negative control.
 
-Experimental locator: width byte at decoded offset 90, marker `01 bf 0c 40` with proposed region start 12 bytes after the marker, length `2 × width²` for one surface layer. Exact boundaries, orientation, second-byte semantics and underground handling are not established.
+Experimental locator: width byte at decoded offset 90, marker `01 bf 0c 40` with proposed region start 12 bytes after the marker, length `2 × width²` for one surface layer and observed following bytes `19 00 00 00 0c 00 00 00`. Red bit 0 and Blue bit 1 are movement-based hypotheses, not verified visibility semantics. Exact boundaries, orientation, second-byte semantics and underground handling are not established.
 
 Persistent exploration is not the same as current visibility; neither proves which object attributes a player can inspect. No map or enemy-state export is implemented.
 
@@ -95,6 +105,6 @@ Persistent exploration is not the same as current visibility; neither proves whi
 - [h3sed](https://github.com/suurjaak/h3sed): container and record research reference, MIT-licensed creature data. Its reader suppresses standard gzip checksum validation; H3Lens does not treat that behavior as an integrity contract.
 - [Detailed research notes before consolidation](https://github.com/thereisnouser/h3lens/blob/e4f0292f102439350ada6900405867f08b8d9406/docs/SAVE_FORMAT.md): individual experiments, signatures and observations.
 - [Historical development log and corrections](https://github.com/thereisnouser/h3lens/blob/e4f0292f102439350ada6900405867f08b8d9406/PROGRESS.md): provenance and limitations of earlier measurements. Some purported local runs lack supporting execution records; do not rely on those claims without reproduction.
-- [Current validation status](../PROGRESS.md).
+- [Current validation status](../ROADMAP.md).
 
 Report new findings with format/version, offset and type, controlled action, observation source, input hash check and uncertainty. Keep actual saves and raw data private.

@@ -1,0 +1,17 @@
+{
+  "player_index": 0,
+  "resources": [20, 10, 20, 10, 10, 10, 17500],
+  "selected_name": "Example Hero",
+  "heroes": [
+    {
+      "name": "Example Hero",
+      "experience": 62,
+      "mana": 10,
+      "movement": 1068,
+      "max_movement": 1500,
+      "primary_skills": [1, 2, 2, 1],
+      "army_counts": [24, 0, 0, 0, 0, 0, 0],
+      "army_types": ["Skeleton", null, null, null, null, null, null]
+    }
+  ]
+}

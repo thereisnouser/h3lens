@@ -36,11 +36,10 @@ The observed HotA saves do not pass standard gzip CRC validation. The checksum c
 
 ## Documentation
 
-- [Development and research tools](CONTRIBUTING.md)
-- [Current progress](PROGRESS.md) and [roadmap](ROADMAP.md)
-- [Save format notes](docs/SAVE_FORMAT.md)
-- [Draft JSON contract](docs/JSON_CONTRACT.md)
-- [Verification requirements](docs/VERIFICATION.md)
+- [Contributing](CONTRIBUTING.md) — development setup and repository layout
+- [Roadmap](ROADMAP.md) — current status, next tasks and release goals
+- [Save format notes](docs/SAVE_FORMAT.md) — observed binary layouts
+- [Verification](docs/VERIFICATION.md) — draft contract, research tools and test scenarios
 
 ## License
 
