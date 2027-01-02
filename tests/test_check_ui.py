@@ -301,3 +301,69 @@ def test_partial_town_observation(
     assert "Checks: 27" in output
     assert "Skipped: 14" in output
     assert f"Mismatches: {0 if present else 2}" in output
+
+
+@pytest.mark.parametrize("owner,creature_id", [(1, 56), (0, 999999)])
+def test_town_owner_or_creature_mismatch(
+    inputs: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    owner: int,
+    creature_id: int,
+) -> None:
+    path = Path(inputs[1])
+    expected = json.loads(path.read_text(encoding="utf-8"))
+    expected["towns"] = [
+        {
+            "name": "Example Town",
+            "garrison_counts": [24, 0, 0, 0, 0, 0, 0],
+            "garrison_types": ["Skeleton", None, None, None, None, None, None],
+            "recruitment": None,
+            "buildings": {},
+        }
+    ]
+    path.write_text(json.dumps(expected), encoding="utf-8")
+    town = CandidateTown(
+        2,
+        "Example Town",
+        (CandidateTownStack(creature_id, 24),) + (None,) * 6,
+        (0,) * 7,
+        (),
+    )
+    monkeypatch.setattr(
+        ui,
+        "decode_candidate_snapshot",
+        lambda data: CandidateSnapshot(
+            CandidatePlayerState(0, Resources(20, 10, 20, 10, 10, 10, 17500)),
+            CandidatePlayerHeroes(0, None, ()),
+            CandidatePlayerTowns(owner, (town,)),
+        ),
+    )
+    assert ui.main(inputs) == 1
+    output = capsys.readouterr().out
+    assert "Mismatches: 1" in output
+    assert "Skipped: 7" in output
+    assert "Example Town" not in output
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"garrison_counts": [0] * 7},
+        {"garrison_types": [None] * 7},
+        {"recruitment": [True] * 7},
+        {"buildings": {"Blacksmith": 1}},
+        {"buildings": {"Unknown building": True}},
+    ],
+)
+def test_invalid_partial_town_observation(changes: dict[str, object]) -> None:
+    town = {
+        "name": "Example Town",
+        "garrison_counts": None,
+        "garrison_types": None,
+        "recruitment": None,
+        "buildings": {},
+    }
+    town.update(changes)
+    with pytest.raises(ValueError):
+        ui.validate_towns([town])
