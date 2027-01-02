@@ -120,23 +120,23 @@ TOWN_BUILDINGS = {
 
 def compare_town(
     town: CandidateTown,
-    counts: tuple[int, ...],
-    types: tuple[str | None, ...],
-    recruitment: tuple[int, ...],
+    counts: tuple[int, ...] | None,
+    types: tuple[str | None, ...] | None,
+    recruitment: tuple[int, ...] | None,
     buildings: dict[str, bool],
 ) -> tuple[bool | None, ...]:
     """Compare candidate fields; building observations are Rampart-only."""
     actual_counts = tuple(0 if s is None else s.count for s in town.garrison)
-    type_flags = tuple(
+    type_flags = (None,) * 7 if types is None else tuple(
         name is None
         if stack is None
         else name is not None and candidate_creature_name(stack.creature_id) == name
         for stack, name in zip(town.garrison, types, strict=True)
     )
     return (
-        actual_counts == counts,
+        None if counts is None else actual_counts == counts,
         *type_flags,
-        town.recruitment == recruitment,
+        None if recruitment is None else town.recruitment == recruitment,
         *(
             (bit in town.building_bits) == buildings[label]
             if label in buildings
