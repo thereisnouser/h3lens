@@ -107,7 +107,6 @@ def validate_observations(expected: object) -> None:
     ):
         raise ValueError("Invalid selected hero")
 
-
     if "towns" in expected:
         validate_towns(expected["towns"])
 
