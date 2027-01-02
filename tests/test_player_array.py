@@ -56,3 +56,17 @@ def test_ambiguous_different_prefix_values() -> None:
     second[11] = 2
     with pytest.raises(DecodeError, match="Ambiguous"):
         locate_candidate_player_array(fixture() + bytes(second))
+
+
+@pytest.mark.parametrize("slot", [0, 5])
+def test_observed_marker_head_variant(slot: int) -> None:
+    data = bytearray(fixture())
+    data[12 + slot * 149 + 25] = 3
+    assert locate_candidate_player_array(bytes(data)) == 12
+
+
+def test_marker_tail_remains_strict() -> None:
+    data = bytearray(fixture())
+    data[12 + 26] = 3
+    with pytest.raises(DecodeError, match="not found"):
+        locate_candidate_player_array(bytes(data))
