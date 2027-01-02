@@ -31,7 +31,7 @@ def test_empty_groups() -> None:
     assert decode_candidate_recruitment(record(EMPTY, EMPTY), 2, 0) == EMPTY
 
 
-def test_both_groups_rejected() -> None:
+def test_overlapping_tiers_rejected() -> None:
     with pytest.raises(DecodeError, match="Ambiguous"):
         decode_candidate_recruitment(record(STOCK, STOCK), 2, 0)
 
@@ -44,3 +44,18 @@ def test_truncated_group() -> None:
 def test_wrong_owner() -> None:
     with pytest.raises(DecodeError):
         decode_candidate_recruitment(record(STOCK, EMPTY), 2, 1)
+
+
+@pytest.mark.parametrize("stock", [14, 13])
+def test_mixed_dwelling_stock(stock: int) -> None:
+    first = (0, 8, 0, 0, 0, 0, 0)
+    second = (stock, 0, 0, 0, 0, 0, 0)
+    assert decode_candidate_recruitment(record(first, second), 2, 0) == (
+        stock,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+    )

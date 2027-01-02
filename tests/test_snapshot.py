@@ -151,3 +151,11 @@ def test_ambiguous_recruitment_rejected() -> None:
 def test_truncated_recruitment_rejected() -> None:
     with pytest.raises(DecodeError, match="Truncated candidate recruitment"):
         decode_candidate_snapshot(town_fixture(5)[:-1])
+
+
+def test_mixed_recruitment_snapshot() -> None:
+    data = bytearray(town_fixture(5))
+    values = (0, 8, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0)
+    pack_into("<14H", data, len(data) - 28, *values)
+    result = decode_candidate_snapshot(bytes(data))
+    assert result.towns.towns[0].recruitment == (13, 8, 0, 0, 0, 0, 0)

@@ -21,6 +21,6 @@ def decode_recruitment_at(data: bytes, start: int) -> tuple[int, ...]:
         raise DecodeError("Truncated candidate recruitment block")
     values = unpack_from("<14H", data, start)
     first, second = values[:7], values[7:]
-    if any(first) and any(second):
+    if any(a and b for a, b in zip(first, second, strict=True)):
         raise DecodeError("Ambiguous candidate recruitment groups")
-    return first if any(first) else second
+    return tuple(a or b for a, b in zip(first, second, strict=True))
