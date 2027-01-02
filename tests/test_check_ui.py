@@ -367,3 +367,25 @@ def test_invalid_partial_town_observation(changes: dict[str, object]) -> None:
     town.update(changes)
     with pytest.raises(ValueError):
         ui.validate_towns([town])
+
+
+@pytest.mark.parametrize("index,status", [(0, 0), (1, 1)])
+def test_town_only_observations(
+    inputs: list[str],
+    capsys: pytest.CaptureFixture[str],
+    index: int,
+    status: int,
+) -> None:
+    Path(inputs[1]).write_text(
+        json.dumps({"player_index": index, "towns": []}), encoding="utf-8"
+    )
+    assert ui.main(inputs) == status
+    output = capsys.readouterr().out
+    assert "Checks: 2" in output
+    assert f"Mismatches: {status}" in output
+
+
+@pytest.mark.parametrize("index", [True, -1, 8, None])
+def test_invalid_town_only_player(index: object) -> None:
+    with pytest.raises(ValueError):
+        ui.validate_observations({"player_index": index, "towns": []})
