@@ -130,11 +130,15 @@ def validate_towns(towns: object) -> None:
         names.add(name)
         counts = town["garrison_counts"]
         types = town["garrison_types"]
-        if not _integers(counts, 7) or not _integers(town["recruitment"], 7):
+        if (counts is not None and not _integers(counts, 7)) or (
+            town["recruitment"] is not None and not _integers(town["recruitment"], 7)
+        ):
             raise ValueError("Invalid town counts")
-        if not isinstance(types, list) or len(types) != 7:
+        if (counts is None) != (types is None):
+            raise ValueError("Incomplete garrison observation")
+        if types is not None and (not isinstance(types, list) or len(types) != 7):
             raise ValueError("Invalid garrison types")
-        for creature, count in zip(types, counts, strict=True):
+        for creature, count in zip(types or [], counts or [], strict=True):
             if count == 0:
                 if creature is not None:
                     raise ValueError("Invalid empty garrison slot")
@@ -204,7 +208,10 @@ def main(argv: list[str] | None = None) -> int:
             for item in expected["towns"]:
                 matches = tuple(t for t in towns.towns if t.name == item["name"])
                 if len(matches) != 1:
-                    flags.extend((False,) * 9)
+                    flags.extend(
+                        (None if item["garrison_counts"] is None else False,) * 8
+                    )
+                    flags.append(None if item["recruitment"] is None else False)
                     flags.extend(
                         False if label in item["buildings"] else None
                         for label in TOWN_BUILDINGS
@@ -213,9 +220,15 @@ def main(argv: list[str] | None = None) -> int:
                 flags.extend(
                     compare_town(
                         matches[0],
-                        tuple(item["garrison_counts"]),
-                        tuple(item["garrison_types"]),
-                        tuple(item["recruitment"]),
+                        None
+                        if item["garrison_counts"] is None
+                        else tuple(item["garrison_counts"]),
+                        None
+                        if item["garrison_types"] is None
+                        else tuple(item["garrison_types"]),
+                        None
+                        if item["recruitment"] is None
+                        else tuple(item["recruitment"]),
                         item["buildings"],
                     )
                 )
