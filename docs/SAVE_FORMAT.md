@@ -112,3 +112,5 @@ Persistent exploration is not the same as current visibility; neither proves whi
 - [Current validation status](../ROADMAP.md).
 
 Report new findings with format/version, offset and type, controlled action, observation source, input hash check and uncertainty. Keep actual saves and raw data private.
+
+Mixed dwelling trial (`town-mixed-before/after/base.GM1`): decoded length 315276, Forest name offset 54612, town ID 2, owner 0. The first seven uint16 values after the name are zero in all three; the next seven are [14,8,7,5,3,2,1], [13,7,6,4,2,1,0], and [13,6,6,4,2,1,0]. Garrison IDs after first recruitment are [14,17,18,21,22,25,26], each count 1; after base recruitment ID 17 is replaced by 16. Both candidate building windows are unchanged. Raw DEFLATE EOF, eight-byte trailer, matching ISIZE and unchanged input hashes checked. Mixed upgrades disprove the base/upgraded grouping hypothesis; the second group tracks shared tier availability in this trial. The first group's semantics remain unknown. Do not generalize until the earlier first-group observations are reconciled.
