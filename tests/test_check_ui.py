@@ -11,7 +11,11 @@ from h3lens.parser.player_state import CandidatePlayerState
 from h3lens.parser.research_container import ResearchContainer
 from h3lens.parser.resources import Resources
 from h3lens.parser.snapshot import CandidateSnapshot
-from h3lens.parser.town_state import CandidatePlayerTowns
+from h3lens.parser.town_state import (
+    CandidatePlayerTowns,
+    CandidateTown,
+    CandidateTownStack,
+)
 
 SCRIPT = Path(__file__).resolve().parents[1] / "tools" / "check_ui.py"
 spec = importlib.util.spec_from_file_location("check_ui", SCRIPT)
@@ -210,3 +214,178 @@ def test_duplicate_observation_keys(raw: bytes, tmp_path: Path) -> None:
     path.write_bytes(raw)
     with pytest.raises(ValueError, match="Duplicate observation key"):
         ui.read_observations(path)
+
+
+@pytest.mark.parametrize("stock,status", [(14, 0), (13, 1)])
+def test_town_observations(
+    inputs: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    stock: int,
+    status: int,
+) -> None:
+    path = Path(inputs[1])
+    expected = json.loads(path.read_text(encoding="utf-8"))
+    expected["towns"] = [
+        {
+            "name": "Example Town",
+            "garrison_counts": [24, 0, 0, 0, 0, 0, 0],
+            "garrison_types": ["Skeleton", None, None, None, None, None, None],
+            "recruitment": [stock, 8, 0, 0, 0, 0, 0],
+            "buildings": {"Blacksmith": True, "Tavern": False},
+        }
+    ]
+    path.write_text(json.dumps(expected), encoding="utf-8")
+    town = CandidateTown(
+        2,
+        "Example Town",
+        (CandidateTownStack(56, 24),) + (None,) * 6,
+        (14, 8, 0, 0, 0, 0, 0),
+        (0,),
+    )
+    monkeypatch.setattr(
+        ui,
+        "decode_candidate_snapshot",
+        lambda data: CandidateSnapshot(
+            CandidatePlayerState(0, Resources(20, 10, 20, 10, 10, 10, 17500)),
+            CandidatePlayerHeroes(0, None, ()),
+            CandidatePlayerTowns(0, (town,)),
+        ),
+    )
+    assert ui.main(inputs) == status
+    output = capsys.readouterr().out
+    assert "Checks: 27" in output
+    assert f"Mismatches: {status}" in output
+    assert "Skipped: 4" in output
+    assert "Example Town" not in output
+    assert "Skeleton" not in output
+
+
+@pytest.mark.parametrize("towns", [None, {}, [None], [{"name": "Town"}]])
+def test_invalid_town_observations(towns: object) -> None:
+    with pytest.raises(ValueError):
+        ui.validate_towns(towns)
+
+
+@pytest.mark.parametrize("present", [True, False])
+def test_partial_town_observation(
+    inputs: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    present: bool,
+) -> None:
+    path = Path(inputs[1])
+    expected = json.loads(path.read_text(encoding="utf-8"))
+    expected["towns"] = [
+        {
+            "name": "Example Town",
+            "garrison_counts": None,
+            "garrison_types": None,
+            "recruitment": None,
+            "buildings": {"Blacksmith": True},
+        }
+    ]
+    path.write_text(json.dumps(expected), encoding="utf-8")
+    town = CandidateTown(2, "Example Town", (None,) * 7, (0,) * 7, (0,))
+    monkeypatch.setattr(
+        ui,
+        "decode_candidate_snapshot",
+        lambda data: CandidateSnapshot(
+            CandidatePlayerState(0, Resources(20, 10, 20, 10, 10, 10, 17500)),
+            CandidatePlayerHeroes(0, None, ()),
+            CandidatePlayerTowns(0, (town,) if present else ()),
+        ),
+    )
+    assert ui.main(inputs) == int(not present)
+    output = capsys.readouterr().out
+    assert "Checks: 27" in output
+    assert "Skipped: 14" in output
+    assert f"Mismatches: {0 if present else 2}" in output
+
+
+@pytest.mark.parametrize("owner,creature_id", [(1, 56), (0, 999999)])
+def test_town_owner_or_creature_mismatch(
+    inputs: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    owner: int,
+    creature_id: int,
+) -> None:
+    path = Path(inputs[1])
+    expected = json.loads(path.read_text(encoding="utf-8"))
+    expected["towns"] = [
+        {
+            "name": "Example Town",
+            "garrison_counts": [24, 0, 0, 0, 0, 0, 0],
+            "garrison_types": ["Skeleton", None, None, None, None, None, None],
+            "recruitment": None,
+            "buildings": {},
+        }
+    ]
+    path.write_text(json.dumps(expected), encoding="utf-8")
+    town = CandidateTown(
+        2,
+        "Example Town",
+        (CandidateTownStack(creature_id, 24),) + (None,) * 6,
+        (0,) * 7,
+        (),
+    )
+    monkeypatch.setattr(
+        ui,
+        "decode_candidate_snapshot",
+        lambda data: CandidateSnapshot(
+            CandidatePlayerState(0, Resources(20, 10, 20, 10, 10, 10, 17500)),
+            CandidatePlayerHeroes(0, None, ()),
+            CandidatePlayerTowns(owner, (town,)),
+        ),
+    )
+    assert ui.main(inputs) == 1
+    output = capsys.readouterr().out
+    assert "Mismatches: 1" in output
+    assert "Skipped: 7" in output
+    assert "Example Town" not in output
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"garrison_counts": [0] * 7},
+        {"garrison_types": [None] * 7},
+        {"recruitment": [True] * 7},
+        {"buildings": {"Blacksmith": 1}},
+        {"buildings": {"Unknown building": True}},
+    ],
+)
+def test_invalid_partial_town_observation(changes: dict[str, object]) -> None:
+    town = {
+        "name": "Example Town",
+        "garrison_counts": None,
+        "garrison_types": None,
+        "recruitment": None,
+        "buildings": {},
+    }
+    town.update(changes)
+    with pytest.raises(ValueError):
+        ui.validate_towns([town])
+
+
+@pytest.mark.parametrize("index,status", [(0, 0), (1, 1)])
+def test_town_only_observations(
+    inputs: list[str],
+    capsys: pytest.CaptureFixture[str],
+    index: int,
+    status: int,
+) -> None:
+    Path(inputs[1]).write_text(
+        json.dumps({"player_index": index, "towns": []}), encoding="utf-8"
+    )
+    assert ui.main(inputs) == status
+    output = capsys.readouterr().out
+    assert "Checks: 2" in output
+    assert f"Mismatches: {status}" in output
+
+
+@pytest.mark.parametrize("index", [True, -1, 8, None])
+def test_invalid_town_only_player(index: object) -> None:
+    with pytest.raises(ValueError):
+        ui.validate_observations({"player_index": index, "towns": []})
