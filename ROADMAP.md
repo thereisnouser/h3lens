@@ -16,7 +16,8 @@ Validation baseline (2027-01-02): 294 synthetic tests passed on the cleanup revi
 
 ## 1. Own-player state
 
-- [ ] **Next:** integrate town composition into the candidate snapshot using the already selected player slot; update synthetic fixtures and isolation tests. Validate town ID/owner linkage, names and garrisons against single-town, multi-town and capture scenarios. Record real-save checks as pending when samples are unavailable.
+- [x] Integrate town composition into the candidate snapshot using one selected player slot ([PR #34](https://github.com/thereisnouser/h3lens/pull/34)).
+- [ ] **Next:** run real-save regression for town linkage, names and garrisons, then establish recruitment and building layouts.
 - [ ] Establish recruitment pools and building mask semantics using controlled construction and recruitment; extend UI comparisons to towns.
 - [ ] Complete own-state fields required for the first release, with independent ownership and creature mapping checks (including sparse player slots and turn selection).
 - [ ] Resolve the container checksum contract. This is a release blocker; do not repeat disproven hypotheses without new evidence.
