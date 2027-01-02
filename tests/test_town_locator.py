@@ -58,3 +58,25 @@ def test_occupied_garrison() -> None:
     pack_into("<I", data, 18, 16)
     pack_into("<I", data, 46, 4)
     assert locate_candidate_town(bytes(data), 4, 0) == 80
+
+
+@pytest.mark.parametrize("stem", [bytes(8), bytes.fromhex("0110000000000004")])
+@pytest.mark.parametrize("marker", [b"\xff\xff", bytes.fromhex("1b1e")])
+def test_observed_variants(stem: bytes, marker: bytes) -> None:
+    data = bytearray(record(town_id=0))
+    data[:8] = stem
+    data[16:18] = marker
+    assert locate_candidate_town(bytes(data), 0, 0) == 80
+
+
+def test_ambiguity_across_prefixes() -> None:
+    alternative = bytes.fromhex("0110000000000004") + record()[8:]
+    with pytest.raises(DecodeError, match="Ambiguous"):
+        locate_candidate_town(record() + alternative, 4, 0)
+
+
+def test_unknown_marker() -> None:
+    data = bytearray(record())
+    data[16:18] = b"\x01\x02"
+    with pytest.raises(DecodeError, match="not found"):
+        locate_candidate_town(bytes(data), 4, 0)
