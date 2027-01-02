@@ -46,9 +46,8 @@ def decode_candidate_town_roster(slot: bytes) -> tuple[int, ...]:
     return ids
 
 
-def decode_candidate_player_towns(data: bytes) -> CandidatePlayerTowns:
-    """Research composition only; does not authorize export."""
-    index, slot = select_candidate_player_slot(data)
+def decode_town_slot(data: bytes, index: int, slot: bytes) -> CandidatePlayerTowns:
+    """Resolve town references from an already selected candidate slot."""
     towns = []
     for town_id in decode_candidate_town_roster(slot):
         name = locate_candidate_town(data, town_id, index)
@@ -63,3 +62,8 @@ def decode_candidate_player_towns(data: bytes) -> CandidatePlayerTowns:
             CandidateTown(town_id, data[name : name + length].decode("ascii"), garrison)
         )
     return CandidatePlayerTowns(index, tuple(towns))
+
+
+def decode_candidate_player_towns(data: bytes) -> CandidatePlayerTowns:
+    """Research composition only; does not authorize export."""
+    return decode_town_slot(data, *select_candidate_player_slot(data))
