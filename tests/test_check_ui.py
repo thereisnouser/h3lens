@@ -265,3 +265,39 @@ def test_town_observations(
 def test_invalid_town_observations(towns: object) -> None:
     with pytest.raises(ValueError):
         ui.validate_towns(towns)
+
+
+@pytest.mark.parametrize("present", [True, False])
+def test_partial_town_observation(
+    inputs: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    present: bool,
+) -> None:
+    path = Path(inputs[1])
+    expected = json.loads(path.read_text(encoding="utf-8"))
+    expected["towns"] = [
+        {
+            "name": "Example Town",
+            "garrison_counts": None,
+            "garrison_types": None,
+            "recruitment": None,
+            "buildings": {"Blacksmith": True},
+        }
+    ]
+    path.write_text(json.dumps(expected), encoding="utf-8")
+    town = CandidateTown(2, "Example Town", (None,) * 7, (0,) * 7, (0,))
+    monkeypatch.setattr(
+        ui,
+        "decode_candidate_snapshot",
+        lambda data: CandidateSnapshot(
+            CandidatePlayerState(0, Resources(20, 10, 20, 10, 10, 10, 17500)),
+            CandidatePlayerHeroes(0, None, ()),
+            CandidatePlayerTowns(0, (town,) if present else ()),
+        ),
+    )
+    assert ui.main(inputs) == int(not present)
+    output = capsys.readouterr().out
+    assert "Checks: 27" in output
+    assert "Skipped: 14" in output
+    assert f"Mismatches: {0 if present else 2}" in output
