@@ -18,8 +18,9 @@ Validation baseline (2027-01-02): 294 synthetic tests passed on the cleanup revi
 
 - [x] Integrate town composition into the candidate snapshot using one selected player slot ([PR #34](https://github.com/thereisnouser/h3lens/pull/34)).
 - [x] Recognize additional town signature variants ([PR #35](https://github.com/thereisnouser/h3lens/pull/35)); standalone predicate regression reproduced on 36 saves (32/36 baseline, 36/36 revised, unchanged SHA-256). Full package corpus regression remains pending.
-- [ ] **Next:** establish recruitment pool layout across factions and tiers, and building mask semantics using controlled scenarios.
-- [ ] Establish recruitment pools and building mask semantics using controlled construction and recruitment; extend UI comparisons to towns.
+- [x] Add isolated candidate recruitment decoder ([PR #36](https://github.com/thereisnouser/h3lens/pull/36)). Standalone predicate check on 44 local saves resolved 56 selected-slot town references: 51 first-group, five second-group, no ambiguous or all-zero groups; all input hashes unchanged. Not a package run or independent UI verification.
+- [ ] **Next:** integrate candidate recruitment into town composition with isolation and rejection tests; verify full package corpus.
+- [ ] Establish cross-faction recruitment semantics and building masks; extend UI comparisons to towns.
 - [ ] Complete own-state fields required for the first release, with independent ownership and creature mapping checks (including sparse player slots and turn selection).
 - [ ] Resolve the container checksum contract. This is a release blocker; do not repeat disproven hypotheses without new evidence.
 
