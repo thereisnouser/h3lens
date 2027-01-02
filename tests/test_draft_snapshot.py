@@ -43,7 +43,9 @@ def test_matches_synthetic_contract(snapshot: GameSnapshot) -> None:
     )
     actual = json.loads(serialize_draft(snapshot))
     assert actual == expected
-    schema = json.loads((ROOT / "schemas/own-state-v1.schema.json").read_text())
+    schema = json.loads(
+        (ROOT / "src/h3lens/export/own-state-v1.schema.json").read_text()
+    )
     jsonschema.Draft202012Validator(schema).validate(actual)
     player = actual["player"]
     validate_hero_selection(player["heroes"], player["selected_hero_id"])

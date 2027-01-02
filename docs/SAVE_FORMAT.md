@@ -1,8 +1,8 @@
 # Save format research
 
-Status: M1 experiments 01–02 complete. Three saves exhibit CRC mismatch; observed container and resource layout repeated in a controlled movement pair. Visibility candidate found but not confirmed by UI ground truth.
+These are experimental notes for HotA 1.8.1 scenario saves. The container checksum, record ownership and visibility semantics remain unresolved. Offsets and signatures below are hypotheses unless independently verified; older local-execution claims without supporting records are not evidence. See [current validation status](../PROGRESS.md) and the [historical corrections](https://github.com/thereisnouser/h3lens/blob/e4f0292f102439350ada6900405867f08b8d9406/PROGRESS.md).
 
-Target: unprotected HotA 1.8.1 single-player scenario saves, initially the classic All for One map. Support is not yet demonstrated by H3Lens.
+Target: unprotected single-player scenario saves; no supported export yet.
 
 ## Sources
 - https://github.com/suurjaak/h3sed (MIT; LICENSE.md, CHANGELOG.md, src/h3sed/version/hota.py reviewed during project selection)

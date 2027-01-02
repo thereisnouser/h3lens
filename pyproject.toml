@@ -1,14 +1,25 @@
 [project]
 name = "h3lens"
-version = "0.1.0"
+version = "0.1.0.dev0"
+description = "Read-only save-file research tools for Heroes III: Horn of the Abyss"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "docs/H3SED_LICENSE.md"]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["jsonschema>=4.23,<5"]
 
 [dependency-groups]
-dev = ["jsonschema>=4.23,<5", "pytest>=8,<10", "ruff>=0.9,<1"]
-
-[tool.pytest.ini_options]
-pythonpath = ["src"]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
 
 [tool.ruff]
 target-version = "py312"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"h3lens.export" = ["*.schema.json"]
