@@ -11,6 +11,7 @@ from h3lens.parser.player_state import CandidatePlayerState
 from h3lens.parser.research_container import ResearchContainer
 from h3lens.parser.resources import Resources
 from h3lens.parser.snapshot import CandidateSnapshot
+from h3lens.parser.town_state import CandidatePlayerTowns
 
 SCRIPT = Path(__file__).resolve().parents[1] / "tools" / "check_ui.py"
 spec = importlib.util.spec_from_file_location("check_ui", SCRIPT)
@@ -44,6 +45,7 @@ def inputs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[str]:
         lambda data: CandidateSnapshot(
             CandidatePlayerState(0, Resources(20, 10, 20, 10, 10, 10, 17500)),
             CandidatePlayerHeroes(0, None, ()),
+            CandidatePlayerTowns(0, ()),
         ),
     )
     return [str(save), str(expected)]
@@ -159,6 +161,7 @@ def test_hero_success(
         lambda data: CandidateSnapshot(
             CandidatePlayerState(0, Resources(20, 10, 20, 10, 10, 10, 17500)),
             CandidatePlayerHeroes(0, 69, (hero,)),
+            CandidatePlayerTowns(0, ()),
         ),
     )
     assert ui.main(inputs) == status
