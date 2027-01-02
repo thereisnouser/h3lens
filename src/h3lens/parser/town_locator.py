@@ -33,7 +33,9 @@ def locate_candidate_town(data: bytes, town_id: int, player_index: int) -> int:
                 continue
             ids = unpack_from("<7I", data, name - 62)
             counts = unpack_from("<7I", data, name - 34)
-            if any((i == 0xFFFFFFFF) != (c == 0) for i, c in zip(ids, counts, strict=True)):
+            if any(
+                (i == 0xFFFFFFFF) != (c == 0) for i, c in zip(ids, counts, strict=True)
+            ):
                 continue
             if found is not None:
                 raise DecodeError("Ambiguous candidate town")
