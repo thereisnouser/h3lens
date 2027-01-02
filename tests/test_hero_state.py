@@ -29,7 +29,7 @@ def fixture(index: int = 0, *, human: bool = True, empty: bool = False) -> bytes
         elif i != index:
             slot[1] = 88
         slot[12] = 3 if human else 0
-        slot[25:96] = b"\xff" * 71
+        slot[24:96] = b"\xff" * 72
         slots.append(bytes(slot))
     return PREFIX + bytes([index]) + SUFFIX + b"gap" + ARRAY_PREFIX + b"".join(slots)
 

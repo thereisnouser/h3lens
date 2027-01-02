@@ -24,7 +24,7 @@ def fixture(index: int, *, other_gold: int = 900, other_xp: int = 80) -> bytes:
     for i in range(8):
         slot = bytearray(149)
         slot[:9] = b"\xff" * 9
-        slot[25:96] = b"\xff" * 71
+        slot[24:96] = b"\xff" * 72
         if i in (0, 5):
             hero_id = 69 if i == 0 else 77
             slot[:2] = bytes([hero_id, hero_id])

@@ -12,12 +12,12 @@ from h3lens.parser.resources import Resources
 def fixture(index: int, *, inactive: bool = False, human: bool = True) -> bytes:
     slots = []
     for i in range(8):
-        prefix = bytearray(25)
+        prefix = bytearray(24)
         prefix[12] = 3 if human else 0
         if inactive and i == index:
-            prefix = bytes.fromhex("ffffffffffffffffffffff000000000000ff03ff3fff00ffff")
+            prefix = bytes.fromhex("ffffffffffffffffffffff000000000000ff03ff3fff00ff")
         resources = struct.pack("<7I", i, 2, 3, 4, 5, 6, 1000 + i)
-        slots.append(prefix + b"\xff" * 71 + resources + bytes(25))
+        slots.append(prefix + b"\xff" * 72 + resources + bytes(25))
     return PREFIX + bytes([index]) + SUFFIX + b"gap" + ARRAY_PREFIX + b"".join(slots)
 
 

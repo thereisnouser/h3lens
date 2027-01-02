@@ -5,8 +5,8 @@ from h3lens.parser.player_array import locate_candidate_player_array
 
 
 def fixture() -> bytes:
-    active = bytes(25) + b"\xff" * 71 + bytes(53)
-    inactive = b"\xff" * 96 + bytes(53)
+    active = bytes(24) + b"\xff" * 72 + bytes(53)
+    inactive = b"\xff" * 22 + bytes(1) + b"\xff" * 73 + bytes(53)
     return bytes(11) + b"\x01" + active + inactive * 4 + active + inactive * 2
 
 
@@ -58,15 +58,20 @@ def test_ambiguous_different_prefix_values() -> None:
         locate_candidate_player_array(fixture() + bytes(second))
 
 
-@pytest.mark.parametrize("slot", [0, 5])
-def test_observed_marker_head_variant(slot: int) -> None:
+@pytest.mark.parametrize("count", [0, 1, 2, 3, 4, 72])
+def test_variable_town_list(count: int) -> None:
     data = bytearray(fixture())
-    data[12 + slot * 149 + 25] = 3
+    data[12 + 22] = count
+    data[12 + 24 : 12 + 24 + count] = bytes(range(count))
     assert locate_candidate_player_array(bytes(data)) == 12
 
 
-def test_marker_tail_remains_strict() -> None:
+@pytest.mark.parametrize(
+    ("count", "ids"), [(73, b""), (2, b"\x03\x03"), (2, b"\x03\xff"), (0, b"\x03")]
+)
+def test_invalid_town_list(count: int, ids: bytes) -> None:
     data = bytearray(fixture())
-    data[12 + 26] = 3
+    data[12 + 22] = count
+    data[12 + 24 : 12 + 24 + len(ids)] = ids
     with pytest.raises(DecodeError, match="not found"):
         locate_candidate_player_array(bytes(data))
