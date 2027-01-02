@@ -8,6 +8,7 @@ PREFIX_STEM = PREFIX[:-1]
 OBSERVED_PREFIX_VALUES = (1, 2)
 MARKER = b"\xff" * 71
 MARKER_OFFSET = 25
+OBSERVED_MARKER_HEADS = (0xFF, 0x03)
 
 
 def locate_candidate_player_array(data: bytes) -> int:
@@ -23,7 +24,10 @@ def locate_candidate_player_array(data: bytes) -> int:
             continue
         for slot in range(SLOT_COUNT):
             marker_start = start + slot * SLOT_SIZE + MARKER_OFFSET
-            if data[marker_start : marker_start + len(MARKER)] != MARKER:
+            if (
+                data[marker_start] not in OBSERVED_MARKER_HEADS
+                or data[marker_start + 1 : marker_start + len(MARKER)] != MARKER[1:]
+            ):
                 break
         else:
             if found is not None:
