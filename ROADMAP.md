@@ -17,7 +17,7 @@ Validation baseline (2027-01-02): 294 synthetic tests passed on the cleanup revi
 ## 1. Own-player state
 
 - [x] Integrate town composition into the candidate snapshot using one selected player slot ([PR #34](https://github.com/thereisnouser/h3lens/pull/34)).
-- [ ] **Next:** run real-save regression for town linkage, names and garrisons, then establish recruitment and building layouts.
+- [ ] **Next:** investigate town locator failures before extending town fields. An independent reproduction of the locator predicates at revision `6615715` on 36 local saves resolved all selected-slot town references in 32 saves, including all six controlled town samples. Four failed: `green-resources.GM1`, `hotseat-red.GM2`, `small-after.GM1`, `small-before.GM1`. All input SHA-256 hashes were unchanged. This was a standalone predicate check, not execution of the installed package; full corpus regression remains pending.
 - [ ] Establish recruitment pools and building mask semantics using controlled construction and recruitment; extend UI comparisons to towns.
 - [ ] Complete own-state fields required for the first release, with independent ownership and creature mapping checks (including sparse player slots and turn selection).
 - [ ] Resolve the container checksum contract. This is a release blocker; do not repeat disproven hypotheses without new evidence.
