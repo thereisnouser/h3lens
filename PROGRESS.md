@@ -349,3 +349,8 @@ Actual container Python runs in this turn inspected 36 GM1/GM2 files. Raw DEFLAT
 ### M2.182 — Structural player array merged
 
 PR #28 squash merged at 7adcd4e77a124d9b90cfbf49d25a4f63f6db072a. CI run 53232968288 logs confirm 274 tests passed on Python 3.12 and 3.13, Ruff lint and format passed. User supplied corpus runner output: 31 samples, 31 research containers, 0 CRC matches, 31 candidate snapshots, 31 unchanged inputs, 0 I/O errors. Exact local HEAD and manifest not supplied; capture pair inclusion not independently confirmed. Prior assistant claims of local 36-file runs in M2.177–181 lack execution evidence and remain unverified. Structural count/list/padding predicate is a research hypothesis, not ownership proof. Next: independently validate town record linkage. Public export remains unauthorized.
+
+
+### M2.183 — Town ID linkage reproduced
+
+Actual container Python execution on six town*.GM1 files verified raw DEFLATE EOF, exact trailer length, ISIZE and unchanged input bytes. Independently applied structural locator predicate: unique offsets 170094 (town-01/02/03), 52155 (town-two), 52138 (capture pair). Known-name probes: name-72 candidate ID Forest=1 in first three, Forest=2/Oakwood=3 in town-two and capture pair, TestTown=4 before and after. Red references [1], [2,3], [2,3,4] as expected; TestTown owner at name-71 changes 255 to 0, controls remain 0. Name-5 is not a stable town ID. This is evidence for linkage on known names, not a universal locator, field width proof, or ownership authorization. No production code changes. Next: derive independent structural record locator and test ambiguity.
