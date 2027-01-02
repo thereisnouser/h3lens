@@ -82,6 +82,8 @@ Recruitment experiments suggest two uint16 pool counts immediately after the nam
 
 A separate read-only check of six controlled town saves (11 matching records, including the neutral capture control) reproduced the 14-value uint16 window at the end of names of lengths 6, 7 and 8. Candidate eight-byte building windows start at name end +91 and +99; their first bytes change from 0x80 to 0x81 in the Blacksmith trial. Both windows retain their first bytes after recruitment. All six input SHA-256 hashes were unchanged. The capture control differs in the first window at byte +6 (0x80 versus 0xa0 in the other towns), so the two windows must not be treated as identical masks. Only the first two recruitment values have controlled UI evidence; further tiers and factions require new observations.
 
+Controlled seven-tier recruitment pair (`town-recruit-before/after.GM1`, user UI screenshots, day 1): both decoded lengths 315215, Forest name offset 54551, ID 2, owner 0. The 14 uint16 values at name end are seven zeros followed by [14,8,7,5,3,2,1] before and seven zeros followed by [13,7,6,4,2,1,0] after. Garrison IDs change from seven empty sentinels to [15,17,19,21,23,25,27], each count 1. Resources match the UI at offset 52229. Construction flag and both candidate building windows remain unchanged. Both input hashes unchanged; raw DEFLATE EOF and ISIZE checked. Stored checksum 2725132219 is shared despite distinct decoded CRC32 values. This supports a base/upgraded seven-tier grouping hypothesis, not independent pool semantics. Test mixed dwelling upgrades before implementing recruitment fields.
+
 Historical trial cases (reproduce before marking these layouts verified):
 
 | Trial | Expected observation or candidate value |
