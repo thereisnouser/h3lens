@@ -11,7 +11,11 @@ from h3lens.parser.player_state import CandidatePlayerState
 from h3lens.parser.research_container import ResearchContainer
 from h3lens.parser.resources import Resources
 from h3lens.parser.snapshot import CandidateSnapshot
-from h3lens.parser.town_state import CandidatePlayerTowns
+from h3lens.parser.town_state import (
+    CandidatePlayerTowns,
+    CandidateTown,
+    CandidateTownStack,
+)
 
 SCRIPT = Path(__file__).resolve().parents[1] / "tools" / "check_ui.py"
 spec = importlib.util.spec_from_file_location("check_ui", SCRIPT)
@@ -210,3 +214,54 @@ def test_duplicate_observation_keys(raw: bytes, tmp_path: Path) -> None:
     path.write_bytes(raw)
     with pytest.raises(ValueError, match="Duplicate observation key"):
         ui.read_observations(path)
+
+
+@pytest.mark.parametrize("stock,status", [(14, 0), (13, 1)])
+def test_town_observations(
+    inputs: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    stock: int,
+    status: int,
+) -> None:
+    path = Path(inputs[1])
+    expected = json.loads(path.read_text(encoding="utf-8"))
+    expected["towns"] = [
+        {
+            "name": "Example Town",
+            "garrison_counts": [24, 0, 0, 0, 0, 0, 0],
+            "garrison_types": ["Skeleton", None, None, None, None, None, None],
+            "recruitment": [stock, 8, 0, 0, 0, 0, 0],
+            "buildings": {"Blacksmith": True, "Tavern": False},
+        }
+    ]
+    path.write_text(json.dumps(expected), encoding="utf-8")
+    town = CandidateTown(
+        2,
+        "Example Town",
+        (CandidateTownStack(56, 24),) + (None,) * 6,
+        (14, 8, 0, 0, 0, 0, 0),
+        (0,),
+    )
+    monkeypatch.setattr(
+        ui,
+        "decode_candidate_snapshot",
+        lambda data: CandidateSnapshot(
+            CandidatePlayerState(0, Resources(20, 10, 20, 10, 10, 10, 17500)),
+            CandidatePlayerHeroes(0, None, ()),
+            CandidatePlayerTowns(0, (town,)),
+        ),
+    )
+    assert ui.main(inputs) == status
+    output = capsys.readouterr().out
+    assert "Checks: 27" in output
+    assert f"Mismatches: {status}" in output
+    assert "Skipped: 4" in output
+    assert "Example Town" not in output
+    assert "Skeleton" not in output
+
+
+@pytest.mark.parametrize("towns", [None, {}, [None], [{"name": "Town"}]])
+def test_invalid_town_observations(towns: object) -> None:
+    with pytest.raises(ValueError):
+        ui.validate_towns(towns)
