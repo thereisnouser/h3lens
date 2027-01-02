@@ -17,5 +17,10 @@ jobs:
       - run: uv sync --locked --python ${{ matrix.python }}
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .
+      - name: Check research tool entry points
+        run: |
+          uv run --locked python tools/check_corpus.py --help
+          uv run --locked python tools/check_ui.py --help
+          uv run --locked python tools/audit_checksums.py --help
       - run: uv run --locked pytest
         if: always()

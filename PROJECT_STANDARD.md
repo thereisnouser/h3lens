@@ -1,10 +1,10 @@
 # Project standard
 
-Version 0.1.1 | 2026-12-31
+Updated: 2027-01-02
 
 ## Goal and constraints
 
-- Export only player-accessible game state to versioned JSON for strategic analysis in ChatGPT.
+- Export only player-accessible game state to versioned JSON for external strategic analysis.
 - Read save files locally and never change them. No save writer, game process injection, protection bypass, gameplay automation, or hidden information export.
 - Use one repository and an independent, focused parser; do not fork or incorporate the unlicensed mkalinowski2/h3save-parser.
 - Use MIT-licensed h3sed as a research reference; reuse code only when justified, with original copyright and license notices preserved and provenance documented. Do not copy its game artwork or unrelated editor functionality.
@@ -31,9 +31,9 @@ These are logical boundaries, not a requirement to create unnecessary modules. N
 - Prefer minimal cohesive changes, typed boundaries, explicit errors and focused tests. Do not mask parse failures with fabricated or default values.
 - Document the observed format (version, offsets, sizes, endianness, evidence, confidence) separately from guesses.
 - Verify each change independently: lint, format check, tests, relevant fixtures, and manual comparison against game UI when necessary. Do not claim unrun checks.
-- For every phase, perform a Senior Code Review: correctness, boundaries, error paths, version compatibility, privacy leaks, test coverage and minimality.
+- Review correctness, error handling, version compatibility, privacy and test coverage.
 - Use scoped branches for implementation and descriptive commits; review before merging. No force pushes or destructive changes without explicit approval.
-- Keep PROJECT_STANDARD.md, ROADMAP.md, PROGRESS.md and docs/SAVE_FORMAT.md current in GitHub; read back commits and files after writing. Record decisions, open questions and test outcomes distinctly.
+- Keep the roadmap, status and format notes current. Record decisions, open questions and test outcomes separately; use Git history for chronological details.
 
 ## Test and data rules
 

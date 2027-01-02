@@ -1,33 +1,26 @@
 # Roadmap
 
-## M0 — project setup
-- [x] Compare upstream candidates and licensing
-- [x] Agree on H3Lens name and independent parser architecture
-- [x] Create repository; approve public visibility and MIT licensing
-- [x] Review initial project documents and confirm next research scope
+## 1. Own-player state
 
-## M1 — format research and reproducible baseline
-- [x] Recover authorized experimental prototype and reference sample; distinguish original code from third-party code.
-- [x] Review h3sed MIT-licensed parsing techniques and provenance; test its actual reference-save compatibility without using editor operations (cross-parser agreement, not an independent in-game verification).
-- [x] Repeat reference container and candidate faction/resource layout checks on a fresh movement pair; identify candidate exploration block.
-- [ ] Establish container integrity semantics and validate player perspective, date and own-state fields against UI ground truth; test the visibility candidate on another controlled pair.
-- Establish synthetic/minimal test fixtures without shipping game assets or raw saves.
+- [x] Bounded container inspection and binary reader.
+- [x] Experimental player resources, hero roster, attributes and armies.
+- [x] Experimental town locator.
+- [ ] Town state, buildings and recruitment validated against controlled observations.
+- [ ] Establish container integrity, active-player and ownership semantics.
 
-## M2 — read-only own-state export
-- Initialize uv project and checks.
-- Implement verified minimal decoder for own heroes, armies, cities and resources.
-- Define JSON schema version, validation and CLI errors.
-- Verify with in-game screenshots and immutable input hashes.
+## 2. Visible map
 
-## M3 — visibility research and MVP completion
-- Identify explored-area and visibility semantics by controlled experiments, including changes in observed state and player perspective.
-- Export only confirmed accessible terrain/objects and allowed attributes; exclude hidden details even for visible objects.
-- Negative tests: undiscovered and hostile private state changes cannot leak through snapshot output.
-- Validate complete MVP with HotA 1.8.1 single-player scenario saves. Document unsupported cases.
+- [ ] Establish exploration and visibility mask boundaries, orientation and player/layer bits.
+- [ ] Identify which objects and attributes are accessible to the player.
+- [ ] Prove that changes to hidden state cannot affect the exported snapshot.
 
-## Later
-Additional supported versions, campaign/multiplayer (only after explicit visibility and fair-play constraints), ergonomic options and optional interface. No automatic ChatGPT upload in MVP.
+## 3. First release
 
-## Parallel development while verification is blocked
+- [x] Draft own-state schema and synthetic serialization tests.
+- [ ] Verified snapshot construction and local JSON export CLI.
+- [ ] End-to-end checks on authorized HotA 1.8.1 single-player saves.
+- [ ] Document supported fields, limitations and error behavior.
 
-The integrity and visibility requirements above remain mandatory release gates. Research candidates never authorize public export. Development may proceed independently on synthetic schema fixtures, field semantics, rejection tests and controlled UI comparisons. No public save-to-JSON CLI or successful verification constructor until the evidence requirements in docs/VERIFICATION.md are satisfied. Prioritize reproducible experiments over repeated checksum guesses. Track unresolved integrity separately from candidate decoding progress.
+Integrity, ownership and visibility are release requirements, not optional features. See [verification](docs/VERIFICATION.md).
+
+Later: additional game versions, campaign and multiplayer support subject to verification, and an optional interface. No game automation or save editing.

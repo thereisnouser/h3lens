@@ -1,7 +1,7 @@
 """Serialize draft DTOs for synthetic contract tests, not verified saves."""
 
 import json
-from pathlib import Path
+from importlib.resources import files
 
 import jsonschema
 
@@ -54,9 +54,7 @@ def serialize_draft(snapshot: GameSnapshot) -> str:
             "heroes": [_project_hero(hero) for hero in player.heroes],
         },
     }
-    schema_path = (
-        Path(__file__).resolve().parents[3] / "schemas/own-state-v1.schema.json"
-    )
+    schema_path = files("h3lens.export").joinpath("own-state-v1.schema.json")
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator.check_schema(schema)
     jsonschema.Draft202012Validator(schema).validate(payload)

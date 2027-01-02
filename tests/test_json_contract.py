@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture
 def validator():
-    schema = json.loads((ROOT / "schemas/own-state-v1.schema.json").read_text())
+    schema = json.loads(
+        (ROOT / "src/h3lens/export/own-state-v1.schema.json").read_text()
+    )
     jsonschema.Draft202012Validator.check_schema(schema)
     return jsonschema.Draft202012Validator(schema)
 

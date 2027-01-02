@@ -1,6 +1,6 @@
 # Draft own-state JSON contract
 
-Status: design only. No public export authorized. Version 1.0 is proposed, not released.
+Status: design only. No public export authorized. Version 1.0 is proposed, not released. See the [draft schema](../src/h3lens/export/own-state-v1.schema.json) and [synthetic example](../tests/fixtures/own-state-v1.synthetic.json).
 
 The root contains schema_version and player. Player contains index (0–7), resources (wood, mercury, ore, sulfur, crystal, gems, gold), selected_hero_id (integer or null), and heroes (array). Each hero contains id, name, experience, mana, movement, max_movement, primary_skills (attack, defense, spell_power, knowledge), and army (exactly seven positions). Each army position is null or an object with creature_id and count.
 
