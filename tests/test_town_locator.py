@@ -32,7 +32,9 @@ def test_ambiguous() -> None:
         locate_candidate_town(record() * 2, 4, 0)
 
 
-@pytest.mark.parametrize("data", [b"", record()[:-1], record(name=b""), record(name=b"\xff")])
+@pytest.mark.parametrize(
+    "data", [b"", record()[:-1], record(name=b""), record(name=b"\xff")]
+)
 def test_invalid_record(data: bytes) -> None:
     with pytest.raises(DecodeError, match="not found"):
         locate_candidate_town(data, 4, 0)
