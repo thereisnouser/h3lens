@@ -8,11 +8,13 @@ from pathlib import Path
 from h3lens.parser.research_container import read_research_container
 from h3lens.parser.snapshot import decode_candidate_snapshot
 from h3lens.parser.ui_comparison import (
+    TOWN_BUILDINGS,
     ObservedHero,
     compare_army_types,
     compare_hero,
     compare_resources,
     compare_roster,
+    compare_town,
 )
 
 OBSERVATION_LIMIT = 64 * 1024
@@ -49,7 +51,7 @@ def _integers(values: object, size: int) -> bool:
 
 
 def validate_observations(expected: object) -> None:
-    if not isinstance(expected, dict) or set(expected) != {
+    if not isinstance(expected, dict) or set(expected) - {"towns"} != {
         "player_index",
         "resources",
         "selected_name",
@@ -106,6 +108,48 @@ def validate_observations(expected: object) -> None:
         raise ValueError("Invalid selected hero")
 
 
+    if "towns" in expected:
+        validate_towns(expected["towns"])
+
+
+def validate_towns(towns: object) -> None:
+    if not isinstance(towns, list) or len(towns) > 72:
+        raise ValueError("Invalid town roster")
+    names = set()
+    for town in towns:
+        if not isinstance(town, dict) or set(town) != {
+            "name",
+            "garrison_counts",
+            "garrison_types",
+            "recruitment",
+            "buildings",
+        }:
+            raise ValueError("Invalid town observation")
+        name = town["name"]
+        if not isinstance(name, str) or not name.strip() or name in names:
+            raise ValueError("Invalid town name")
+        names.add(name)
+        counts = town["garrison_counts"]
+        types = town["garrison_types"]
+        if not _integers(counts, 7) or not _integers(town["recruitment"], 7):
+            raise ValueError("Invalid town counts")
+        if not isinstance(types, list) or len(types) != 7:
+            raise ValueError("Invalid garrison types")
+        for creature, count in zip(types, counts, strict=True):
+            if count == 0:
+                if creature is not None:
+                    raise ValueError("Invalid empty garrison slot")
+            elif not isinstance(creature, str) or not creature.strip():
+                raise ValueError("Invalid occupied garrison slot")
+        buildings = town["buildings"]
+        if (
+            not isinstance(buildings, dict)
+            or not set(buildings) <= TOWN_BUILDINGS.keys()
+            or any(type(value) is not bool for value in buildings.values())
+        ):
+            raise ValueError("Invalid building observations")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("save", type=Path)
@@ -151,6 +195,31 @@ def main(argv: list[str] | None = None) -> int:
             )
             flags.extend(compare_hero(matches[0], observed))
             flags.extend(compare_army_types(matches[0], tuple(item["army_types"])))
+        if "towns" in expected:
+            towns = snapshot.towns
+            flags.append(towns.player_index == expected["player_index"])
+            flags.append(
+                sorted(t.name for t in towns.towns)
+                == sorted(t["name"] for t in expected["towns"])
+            )
+            for item in expected["towns"]:
+                matches = tuple(t for t in towns.towns if t.name == item["name"])
+                if len(matches) != 1:
+                    flags.extend((False,) * 9)
+                    flags.extend(
+                        False if label in item["buildings"] else None
+                        for label in TOWN_BUILDINGS
+                    )
+                    continue
+                flags.extend(
+                    compare_town(
+                        matches[0],
+                        tuple(item["garrison_counts"]),
+                        tuple(item["garrison_types"]),
+                        tuple(item["recruitment"]),
+                        item["buildings"],
+                    )
+                )
         if _save_digest(args.save) != before:
             raise ValueError("Input changed")
     except (OSError, ValueError, KeyError, TypeError, RecursionError):
