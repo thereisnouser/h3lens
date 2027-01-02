@@ -9,6 +9,7 @@ from .player_array import (
     TOWN_LIST_OFFSET,
 )
 from .player_state import select_candidate_player_slot
+from .town_buildings import decode_candidate_building_bits
 from .town_locator import locate_candidate_town
 from .town_recruitment import decode_recruitment_at
 
@@ -25,6 +26,7 @@ class CandidateTown:
     name: str
     garrison: tuple[CandidateTownStack | None, ...]
     recruitment: tuple[int, ...]
+    building_bits: tuple[int, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +68,7 @@ def decode_town_slot(data: bytes, index: int, slot: bytes) -> CandidatePlayerTow
                 data[name : name + length].decode("ascii"),
                 garrison,
                 decode_recruitment_at(data, name + length),
+                decode_candidate_building_bits(data, name + length),
             )
         )
     return CandidatePlayerTowns(index, tuple(towns))
