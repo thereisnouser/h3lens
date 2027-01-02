@@ -21,9 +21,8 @@ class CandidatePlayerHeroes:
     heroes: tuple[CandidateHeroState, ...]
 
 
-def decode_candidate_player_heroes(data: bytes) -> CandidatePlayerHeroes:
-    """Compose internal research candidates, not verified visible state."""
-    index, slot = select_candidate_player_slot(data)
+def decode_hero_slot(data: bytes, index: int, slot: bytes) -> CandidatePlayerHeroes:
+    """Resolve hero references from an already selected candidate slot."""
     roster = decode_candidate_hero_roster(slot)
     heroes = []
     for hero_id in roster.hero_ids:
@@ -36,3 +35,8 @@ def decode_candidate_player_heroes(data: bytes) -> CandidatePlayerHeroes:
             )
         )
     return CandidatePlayerHeroes(index, roster.selected_hero, tuple(heroes))
+
+
+def decode_candidate_player_heroes(data: bytes) -> CandidatePlayerHeroes:
+    """Compose internal research candidates, not verified visible state."""
+    return decode_hero_slot(data, *select_candidate_player_slot(data))

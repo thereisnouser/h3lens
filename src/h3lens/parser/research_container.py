@@ -3,7 +3,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from struct import unpack
 
-from .container import DEFAULT_LIMIT
+from .container import (
+    DEFAULT_LIMIT,
+    read_compressed_input,
+    validate_scenario_header,
+    validate_size_limit,
+)
 from .errors import IntegrityError, SizeLimitError, UnsupportedFormatError
 
 OBSERVED_HEADER = bytes.fromhex("1f8b080000000000000b")
@@ -19,19 +24,14 @@ def read_research_container(
     path: Path, *, limit: int = DEFAULT_LIMIT
 ) -> ResearchContainer:
     """Read an observed container for internal research, not verified export."""
-    if not 0 < limit <= DEFAULT_LIMIT:
-        raise ValueError("Invalid size limit")
-    with path.open("rb") as stream:
-        compressed = stream.read(limit + 1)
-    return decode_research_container(compressed, limit=limit)
+    return decode_research_container(read_compressed_input(path, limit), limit=limit)
 
 
 def decode_research_container(
     compressed: bytes, *, limit: int = DEFAULT_LIMIT
 ) -> ResearchContainer:
     """Decode a single immutable research input."""
-    if not 0 < limit <= DEFAULT_LIMIT:
-        raise ValueError("Invalid size limit")
+    validate_size_limit(limit)
     if len(compressed) > limit:
         raise SizeLimitError("Compressed input exceeds limit")
     if not compressed.startswith(OBSERVED_HEADER):
@@ -48,6 +48,5 @@ def decode_research_container(
     crc, size = unpack("<II", decoder.unused_data)
     if size != len(data):
         raise IntegrityError("Invalid ISIZE")
-    if len(data) < 13 or data[:5] != b"H3SVG" or (data[8], data[12]) != (44, 11):
-        raise UnsupportedFormatError("Unknown scenario header")
+    validate_scenario_header(data)
     return ResearchContainer(data, crc == zlib.crc32(data))

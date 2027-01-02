@@ -11,7 +11,7 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-CI runs these checks on Linux with both Python versions. Windows is the primary target for local game integration.
+CI runs these checks on Linux and Windows with both Python versions.
 
 ## Project layout
 

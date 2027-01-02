@@ -173,3 +173,37 @@ def test_hero_success(
 def test_documented_observation_example() -> None:
     path = Path(__file__).resolve().parent / "fixtures/ui-observation.synthetic.json"
     ui.validate_observations(json.loads(path.read_text(encoding="utf-8")))
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b'{"player_index":0,"player_index":1}',
+        b'{"heroes":[{"name":"one","name":"two"}]}',
+        b" " * (ui.OBSERVATION_LIMIT + 1),
+        b"[" * 2000 + b"]" * 2000,
+        b"\xff",
+    ],
+)
+def test_rejects_invalid_observation_input(
+    inputs: list[str], capsys: pytest.CaptureFixture[str], raw: bytes
+) -> None:
+    Path(inputs[1]).write_bytes(raw)
+    assert ui.main(inputs) == 1
+    assert (
+        capsys.readouterr().out == "Comparison failed; no candidate values exported.\n"
+    )
+
+
+def test_observation_limit_inclusive(tmp_path: Path) -> None:
+    path = tmp_path / "observations.json"
+    path.write_bytes(b"{}" + b" " * (ui.OBSERVATION_LIMIT - 2))
+    assert ui.read_observations(path) == {}
+
+
+@pytest.mark.parametrize("raw", [b'{"key":1,"key":2}', b'{"outer":{"key":1,"key":2}}'])
+def test_duplicate_observation_keys(raw: bytes, tmp_path: Path) -> None:
+    path = tmp_path / "observations.json"
+    path.write_bytes(raw)
+    with pytest.raises(ValueError, match="Duplicate observation key"):
+        ui.read_observations(path)

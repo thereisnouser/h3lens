@@ -31,7 +31,7 @@ uv run --locked python tools/check_ui.py /path/to/save.GM1 /path/to/observations
 
 The directory tools inspect immediate .GM1/.GM2 files only. GM2 is useful for perspective research, not a supported release mode. These commands produce aggregate results, not game state. A passing research check is not an integrity or export guarantee.
 
-Use the [UI observation example](../tests/fixtures/ui-observation.synthetic.json) as a template and replace values with independent observations from the game, never with parser output. Resources are ordered wood, mercury, ore, sulfur, crystal, gems, gold. Primary skills are attack, defense, spell power, knowledge. Army arrays contain seven positions; counts of zero require a null type. Use null only for unavailable numeric hero fields (experience, mana, movement or maximum movement); a null selected name means no selected hero. Unobserved checks are reported separately from matches; missing required keys or mismatches fail.
+Observation files are UTF-8 JSON, limited to 64 KiB; duplicate object keys are rejected. Use the [UI observation example](../tests/fixtures/ui-observation.synthetic.json) as a template and replace values with independent observations from the game, never with parser output. Resources are ordered wood, mercury, ore, sulfur, crystal, gems, gold. Primary skills are attack, defense, spell power, knowledge. Army arrays contain seven positions; counts of zero require a null type. Use null only for unavailable numeric hero fields (experience, mana, movement or maximum movement); a null selected name means no selected hero. Unobserved checks are reported separately from matches; missing required keys or mismatches fail.
 
 ## Controlled scenarios
 

@@ -119,7 +119,7 @@ def test_projection_preserves_hero_order(snapshot: GameSnapshot) -> None:
     assert [item["id"] for item in payload["player"]["heroes"]] == [77, 69]
 
 
-@pytest.mark.parametrize("gold", [-1, True, "100"])
+@pytest.mark.parametrize("gold", [-1, True, "100", 100.0])
 def test_invalid_gold(snapshot: GameSnapshot, gold: object) -> None:
     resources = replace(snapshot.player.resources, gold=gold)
     changed = replace(snapshot, player=replace(snapshot.player, resources=resources))
@@ -150,3 +150,22 @@ def test_duplicate_heroes(snapshot: GameSnapshot) -> None:
     changed = replace(snapshot, player=replace(snapshot.player, heroes=(hero, hero)))
     with pytest.raises(ValueError, match="Duplicate hero ID"):
         serialize_draft(changed)
+
+
+@pytest.mark.parametrize("field", ["index", "selection", "experience", "count"])
+def test_integral_floats_rejected(snapshot: GameSnapshot, field: str) -> None:
+    player = snapshot.player
+    hero = player.heroes[0]
+    if field == "index":
+        player = replace(player, index=0.0)
+    elif field == "selection":
+        player = replace(player, selected_hero_id=69.0)
+    elif field == "experience":
+        hero = replace(hero, experience=62.0)
+        player = replace(player, heroes=(hero,))
+    else:
+        stack = replace(hero.army[0], count=24.0)
+        hero = replace(hero, army=(stack, *hero.army[1:]))
+        player = replace(player, heroes=(hero,))
+    with pytest.raises(jsonschema.ValidationError):
+        serialize_draft(replace(snapshot, player=player))
