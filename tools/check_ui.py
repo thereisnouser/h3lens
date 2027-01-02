@@ -51,6 +51,12 @@ def _integers(values: object, size: int) -> bool:
 
 
 def validate_observations(expected: object) -> None:
+    if isinstance(expected, dict) and set(expected) == {"player_index", "towns"}:
+        index = expected["player_index"]
+        if type(index) is not int or not 0 <= index <= 7:
+            raise ValueError("Invalid player index")
+        validate_towns(expected["towns"])
+        return
     if not isinstance(expected, dict) or set(expected) - {"towns"} != {
         "player_index",
         "resources",
@@ -169,35 +175,37 @@ def main(argv: list[str] | None = None) -> int:
         finally:
             if _save_digest(args.save) != before:
                 raise ValueError("Input changed")
-        observations = expected["heroes"]
-        names = tuple(item["name"] for item in observations)
-        flags: list[bool | None] = list(
-            compare_resources(snapshot, tuple(expected["resources"]))
-        )
-        flags.extend(
-            compare_roster(
-                snapshot,
-                player_index=expected["player_index"],
-                hero_names=names,
-                selected_name=expected["selected_name"],
+        flags: list[bool | None] = []
+        if "heroes" in expected:
+            observations = expected["heroes"]
+            names = tuple(item["name"] for item in observations)
+            flags.extend(
+                compare_resources(snapshot, tuple(expected["resources"]))
             )
-        )
-        for item in observations:
-            matches = tuple(h for h in snapshot.heroes.heroes if h.name == item["name"])
-            if len(matches) != 1:
-                flags.extend((False,) * 14)
-                continue
-            observed = ObservedHero(
-                item["name"],
-                item["experience"],
-                item["mana"],
-                item["movement"],
-                item["max_movement"],
-                tuple(item["primary_skills"]),
-                tuple(item["army_counts"]),
+            flags.extend(
+                compare_roster(
+                    snapshot,
+                    player_index=expected["player_index"],
+                    hero_names=names,
+                    selected_name=expected["selected_name"],
+                )
             )
-            flags.extend(compare_hero(matches[0], observed))
-            flags.extend(compare_army_types(matches[0], tuple(item["army_types"])))
+            for item in observations:
+                matches = tuple(h for h in snapshot.heroes.heroes if h.name == item["name"])
+                if len(matches) != 1:
+                    flags.extend((False,) * 14)
+                    continue
+                observed = ObservedHero(
+                    item["name"],
+                    item["experience"],
+                    item["mana"],
+                    item["movement"],
+                    item["max_movement"],
+                    tuple(item["primary_skills"]),
+                    tuple(item["army_counts"]),
+                )
+                flags.extend(compare_hero(matches[0], observed))
+                flags.extend(compare_army_types(matches[0], tuple(item["army_types"])))
         if "towns" in expected:
             towns = snapshot.towns
             flags.append(towns.player_index == expected["player_index"])
