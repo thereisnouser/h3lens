@@ -80,6 +80,8 @@ The experimental town locator searches for either eight zero bytes or `01 10 00 
 
 Recruitment experiments suggest two uint16 pool counts immediately after the name. Construction changes at name+97 and name+105 (both 128 to 129 in one historical Blacksmith comparison) suggest building flags, but their encoding, faction mapping and extent are not established. These fields are not part of the current decoder. A repeated local check of `town-01/02/03.GM1` found name offset 171933 in all three, the first two little-endian uint16 values after the name changing from 14/8 to 11/4 after recruitment, and the remaining twelve uint16 values in that 28-byte window all zero. The bytes at name+97 and +105 changed from 0x80 to 0x81 after construction. Input hashes were unchanged. This does not establish the full pool layout or building mapping.
 
+A separate read-only check of six controlled town saves (11 matching records, including the neutral capture control) reproduced the 14-value uint16 window at the end of names of lengths 6, 7 and 8. Candidate eight-byte building windows start at name end +91 and +99; their first bytes change from 0x80 to 0x81 in the Blacksmith trial. Both windows retain their first bytes after recruitment. All six input SHA-256 hashes were unchanged. The capture control differs in the first window at byte +6 (0x80 versus 0xa0 in the other towns), so the two windows must not be treated as identical masks. Only the first two recruitment values have controlled UI evidence; further tiers and factions require new observations.
+
 Historical trial cases (reproduce before marking these layouts verified):
 
 | Trial | Expected observation or candidate value |
