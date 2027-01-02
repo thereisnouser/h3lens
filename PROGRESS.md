@@ -324,3 +324,8 @@ Actual container execution on town-two.GM1: decoded length 314659, EOF true, eig
 ### M2.169 — Player array marker regression merged
 
 PR #27 squash merged at 9c5059cca82c68e1df5a5ede3944213cf0e1d091. CI runs 53229348224 and 53229344317 succeeded; inspected first run logs: 267 tests passed on Python 3.12 and 3.13, Ruff lint/format passed. Actual container Python reproduction of old/new locator predicates on 34 local saves: 33/34 versus 34/34 unique matches, only town-two changed (no match to offset 52155), all 34 unchanged, EOF and ISIZE valid. This confirms locator observations, not full snapshot decoding or earlier unrelated local claims. Local Git checkout blocked by DNS resolution failure. Full repository corpus run pending. Strict integrity and ownership gates unchanged.
+
+
+### M2.171 — User-run full corpus regression
+
+User supplied actual output of uv run --locked python tools/check_corpus.py on X:\h3lens-corpus: Samples 29, Research containers 29, CRC matches 0, Candidate snapshots 29, Unchanged inputs 29, I/O errors 0. Exact local HEAD and corpus manifest were not supplied; inclusion of town-two is not independently confirmed. This is successful research decoding, not proof of field accuracy or ownership. Earlier assistant claims of local execution without tool evidence, including the 34-file scans and DNS claims, are unverified and must not be relied upon. PR #27 merge and CI results remain independently confirmed. Next: controlled town ownership research. Strict export gates unchanged.
