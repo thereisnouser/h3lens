@@ -8,7 +8,7 @@ The research decoder and draft JSON contract work independently. Public export i
 
 - [x] Bounded container inspection and binary reader.
 - [x] Candidate player resources, hero roster, names, numeric attributes and armies.
-- [x] Candidate town record locator.
+- [x] Candidate town roster, record locator, names and garrisons ([PR #30](https://github.com/thereisnouser/h3lens/pull/30)).
 - [x] Draft own-state schema, serializer and synthetic validation, including exact integer types.
 - [x] Aggregate corpus, checksum and UI comparison tools.
 
@@ -16,7 +16,7 @@ Validation baseline (2027-01-02): 294 synthetic tests passed on the cleanup revi
 
 ## 1. Own-player state
 
-- [ ] **Next:** review [PR #30](https://github.com/thereisnouser/h3lens/pull/30), test candidate town ID/owner linkage, names and garrisons against single-town, multi-town and capture scenarios, then integrate town composition into the candidate snapshot. If real saves are unavailable, continue synthetic validation and record the real-save check as pending.
+- [ ] **Next:** integrate town composition into the candidate snapshot using the already selected player slot; update synthetic fixtures and isolation tests. Validate town ID/owner linkage, names and garrisons against single-town, multi-town and capture scenarios. Record real-save checks as pending when samples are unavailable.
 - [ ] Establish recruitment pools and building mask semantics using controlled construction and recruitment; extend UI comparisons to towns.
 - [ ] Complete own-state fields required for the first release, with independent ownership and creature mapping checks (including sparse player slots and turn selection).
 - [ ] Resolve the container checksum contract. This is a release blocker; do not repeat disproven hypotheses without new evidence.
