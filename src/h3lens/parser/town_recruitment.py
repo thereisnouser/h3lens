@@ -12,8 +12,12 @@ def decode_candidate_recruitment(
     """Return candidate tier availability; not verified for public export."""
     name = locate_candidate_town(data, town_id, player_index)
     length = unpack_from("<H", data, name - 2)[0]
-    start = name + length
-    if start + POOL_SIZE > len(data):
+    return decode_recruitment_at(data, name + length)
+
+
+def decode_recruitment_at(data: bytes, start: int) -> tuple[int, ...]:
+    """Decode a candidate block at an already located name end."""
+    if start < 0 or start + POOL_SIZE > len(data):
         raise DecodeError("Truncated candidate recruitment block")
     values = unpack_from("<14H", data, start)
     first, second = values[:7], values[7:]

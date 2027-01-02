@@ -22,13 +22,14 @@ def slot(ids: bytes = b"") -> bytes:
 
 def record(town_id: int, owner: int, count: int = 4) -> bytes:
     name = b"Town"
-    data = bytearray(80 + len(name))
+    data = bytearray(80 + len(name) + 28)
     data[8:10] = bytes([town_id, owner])
     data[16:18] = b"\xff\xff"
     pack_into("<7I", data, 18, 16, *([0xFFFFFFFF] * 6))
     pack_into("<I", data, 46, count)
     pack_into("<H", data, 78, len(name))
-    data[80:] = name
+    data[80 : 80 + len(name)] = name
+    pack_into("<H", data, 80 + len(name), 14)
     return bytes(data)
 
 
@@ -41,6 +42,7 @@ def test_composition() -> None:
     assert state.player_index == 0
     assert tuple(t.town_id for t in state.towns) == (2, 3)
     assert state.towns[0].name == "Town"
+    assert state.towns[0].recruitment == (14, 0, 0, 0, 0, 0, 0)
     assert state.towns[0].garrison == (CandidateTownStack(16, 4),) + (None,) * 6
 
 

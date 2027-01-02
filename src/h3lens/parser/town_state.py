@@ -10,6 +10,7 @@ from .player_array import (
 )
 from .player_state import select_candidate_player_slot
 from .town_locator import locate_candidate_town
+from .town_recruitment import decode_recruitment_at
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,6 +24,7 @@ class CandidateTown:
     town_id: int
     name: str
     garrison: tuple[CandidateTownStack | None, ...]
+    recruitment: tuple[int, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,7 +61,12 @@ def decode_town_slot(data: bytes, index: int, slot: bytes) -> CandidatePlayerTow
             for i, c in zip(ids, counts, strict=True)
         )
         towns.append(
-            CandidateTown(town_id, data[name : name + length].decode("ascii"), garrison)
+            CandidateTown(
+                town_id,
+                data[name : name + length].decode("ascii"),
+                garrison,
+                decode_recruitment_at(data, name + length),
+            )
         )
     return CandidatePlayerTowns(index, tuple(towns))
 
